@@ -4,18 +4,20 @@ const passport = require('passport');
 const DiscordStrategy = require('passport-discord').Strategy;
 const session = require('express-session');
 const mongoose = require('mongoose'); // ✅ ربط MongoDB
-
+require('dotenv').config();
 const PORT = process.env.PORT || 3000;
-const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASS = process.env.ADMIN_PASSWORD || 'reapers123';
 
-// 🔴🔴🔴 حط رابط الـ MongoDB بتاعك هنا 🔴🔴🔴
-const MONGODB_URI = 'mongodb+srv://reapersweb:01283131719Mm@cluster0.e8homti.mongodb.net/?compressors=zlib';
+const ADMIN_USER = process.env.ADMIN_USER;
+const ADMIN_PASS = process.env.ADMIN_PASSWORD;
 
-// 🔴🔴🔴 حط بيانات الديسكورد بتاعتك هنا 🔴🔴🔴n
-const DISCORD_CLIENT_ID = '1574197142292275301';
-const DISCORD_CLIENT_SECRET = 'v07sqORtwXtkxFyv_E2dw-q8aWdY1wkc';
-const DISCORD_CALLBACK_URL = process.env.CALLBACK_URL || 'http://localhost:3000/auth/discord/callback';
+const MONGODB_URI = process.env.MONGODB_URI;
+
+const DISCORD_CLIENT_ID = process.env.DISCORD_CLIENT_ID;
+const DISCORD_CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
+
+const DISCORD_CALLBACK_URL = process.env.CALLBACK_URL;
+
+const SESSION_SECRET = process.env.SESSION_SECRET;
 
 // ==========================================
 // الاتصال بـ MongoDB
@@ -115,8 +117,12 @@ passport.use(new DiscordStrategy({
 
 const app = express(); 
 app.use(express.json()); 
-app.use(express.static(__dirname));
-app.use(session({ secret: 'reapers_secret_key', resave: false, saveUninitialized: false }));
+app.use('/img', express.static(path.join(__dirname, 'img')));
+app.use(session({
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false
+}));
 app.use(passport.initialize());
 app.use(passport.session());
 
