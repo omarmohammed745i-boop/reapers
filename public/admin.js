@@ -75,14 +75,20 @@ async function loadMembers() {
   `).join('');
 }
 
-// إظهار الداشبورد
+  // إظهار الداشبورد
 window.showDashboard = async (name) => {
   const d = await api('/api/admin/data');
-  const m = d.members.find(x => x.name === name);
-  if (!m) return;
   
+  // بنجيب العضو من البيانات
+  const m = d.members.find(x => x.name === name);
+  if (!m) {
+    alert('العضو مش موجود');
+    return;
+  }
+  
+  // بنجيب حالة التاسك
   const taskData = await api('/api/tasks/current');
-  const taskStatus = taskData.task ? (taskData.task.statuses[name] || 'missed') : 'لا يوجد تاسك';
+  const taskStatus = taskData.task ? (taskData.task.statuses[name] || 'missed') : 'missed';
   
   let taskText = '❌ مسلمش';
   if (taskStatus === 'done') taskText = '✅ سلم كامل';
@@ -90,38 +96,47 @@ window.showDashboard = async (name) => {
 
   const dashboard = $('#member-dashboard');
   dashboard.style.display = 'block';
+  
+  // هنا الكود اللي بيرسم الكارت (اللي كان ناقص عندك)
   dashboard.innerHTML = `
-    <h3 style="color:var(--y); margin-bottom:15px;">📊 لوحة تحكم: ${esc(m.name)}</h3>
-    
-    <!-- الإحصائيات -->
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:15px; margin-bottom:20px;">
-      <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
-        <div style="font-size:1.8rem; color:var(--y);">${m.week}</div>
-        <div style="color:#888; font-size:0.9rem;">ساعات الأسبوع</div>
+    <div class="card" style="border-color: #ffc80044;">
+      <h3 style="color:var(--y); margin-bottom:15px;">📊 لوحة تحكم: ${esc(m.name)}</h3>
+      
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:15px; margin-bottom:20px;">
+        <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
+          <div style="font-size:1.8rem; color:var(--y);">${m.week || 0}</div>
+          <div style="color:#888; font-size:0.9rem;">ساعات الأسبوع</div>
+        </div>
+        <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
+          <div style="font-size:1.8rem; color:var(--y);">${m.total || 0}</div>
+          <div style="color:#888; font-size:0.9rem;">إجمالي الساعات</div>
+        </div>
+        <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
+          <div style="font-size:1.2rem; color:${taskStatus === 'done' ? '#4caf50' : taskStatus === 'partial' ? '#ffc107' : '#f44336'};">${taskText}</div>
+          <div style="color:#888; font-size:0.9rem;">حالة التاسك</div>
+        </div>
       </div>
-      <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
-        <div style="font-size:1.8rem; color:var(--y);">${m.total}</div>
-        <div style="color:#888; font-size:0.9rem;">إجمالي الساعات</div>
-      </div>
-      <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
-        <div style="font-size:1.2rem; color:${taskStatus === 'done' ? '#4caf50' : taskStatus === 'partial' ? '#ffc107' : '#f44336'};">${taskText}</div>
-        <div style="color:#888; font-size:0.9rem;">حالة التاسك</div>
-      </div>
-    </div>
 
-    <!-- ✅ تغيير الرتبة -->
-    <div style="background:#111; padding:15px; border-radius:8px; border:1px solid #333; display:flex; align-items:center; gap:10px;">
-      <label style="color:#ccc; font-weight:bold;">تغيير الرتبة:</label>
-      <select id="role-select-${m.name}" style="padding:8px; border-radius:6px; background:#0a0a0a; color:#fff; border:1px solid #444;">
-        <option value="Boss" ${m.role === 'Boss' ? 'selected' : ''}>👑 Boss</option>
-        <option value="Co-Boss" ${m.role === 'Co-Boss' ? 'selected' : ''}>🤝 Co-Boss</option>
-        <option value="Member" ${m.role === 'Member' ? 'selected' : ''}>👤 Member</option>
-        <option value="Trial" ${m.role === 'Trial' ? 'selected' : ''}>⏳ Trial</option>
-      </select>
-      <button class="flex-btn" onclick="changeRole('${esc(m.name)}')">حفظ الرتبة</button>
-    </div>
+      <!-- تغيير الرتبة -->
+      <div style="background:#111; padding:15px; border-radius:8px; border:1px solid #333; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+        <label style="color:#ccc; font-weight:bold;">تغيير الرتبة:</label>
+        <select id="role-select-${m.name}" style="padding:8px; border-radius:6px; background:#0a0a0a; color:#fff; border:1px solid #444;">
+          <option value="Boss" ${m.role === 'Boss' ? 'selected' : ''}>👑 Boss</option>
+          <option value="Co-Boss" ${m.role === 'Co-Boss' ? 'selected' : ''}>🤝 Co-Boss</option>
+          <option value="Member" ${m.role === 'Member' ? 'selected' : ''}>👤 Member</option>
+          <option value="Trial" ${m.role === 'Trial' ? 'selected' : ''}>⏳ Trial</option>
+        </select>
+        <button class="flex-btn" onclick="changeRole('${esc(m.name)}')">حفظ الرتبة</button>
+      </div>
 
-    <button onclick="document.getElementById('member-dashboard').style.display='none'" class="flex-btn" style="margin-top:15px; width:100%;">إغلاق</button>
+      <!-- أزرار المكافئات والعقاب -->
+      <div style="display:flex; gap:10px; margin-bottom:20px;">
+        <button class="flex-btn" onclick="rewardMember('${esc(m.name)}')" style="background:#4caf50;">🎁 مكافأة (+5)</button>
+        <button class="flex-btn" onclick="punishMember('${esc(m.name)}')" style="background:#c62828;">⚠️ عقاب (-5)</button>
+      </div>
+
+      <button onclick="document.getElementById('member-dashboard').style.display='none'" class="flex-btn" style="width:100%; background:#333;">إغلاق</button>
+    </div>
   `;
 };
 
@@ -130,16 +145,20 @@ window.changeRole = async (name) => {
   const newRole = document.getElementById(`role-select-${name}`).value;
   await api(`/api/admin/member/${encodeURIComponent(name)}/role`, 'POST', { role: newRole });
   alert('تم تغيير الرتبة بنجاح ✔');
-  loadMembers(); // تحديث القائمة
-  document.getElementById('member-dashboard').style.display = 'none'; // غلق الداشبورد
+  loadMembers(); 
+  document.getElementById('member-dashboard').style.display = 'none'; 
 };
-// حذف عضو
-window.deleteMember = async (e, name) => {
-  e.stopPropagation();
-  if (confirm(`حذف العضو ${name}؟`)) {
-    await api('/api/admin/member/' + encodeURIComponent(name), 'DELETE');
-    loadMembers();
-  }
+
+// دالة المكافأة
+window.rewardMember = async (name) => {
+  await api(`/api/admin/member/${encodeURIComponent(name)}/reward`, 'POST');
+  showDashboard(name); // عشان يحدث الأرقام
+};
+
+// دالة العقاب
+window.punishMember = async (name) => {
+  await api(`/api/admin/member/${encodeURIComponent(name)}/punish`, 'POST');
+  showDashboard(name); // عشان يحدث الأرقام
 };
 
 // تحميل التاسكات
