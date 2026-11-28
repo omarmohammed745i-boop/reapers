@@ -118,6 +118,8 @@ passport.use(new DiscordStrategy({
 const app = express(); 
 app.use(express.json()); 
 app.use('/img', express.static(path.join(__dirname, 'img')));
+app.use(express.static(path.join(__dirname, 'public')));
+app.set('trust proxy', 1);
 app.use(session({
     secret: SESSION_SECRET,
     resave: false,
