@@ -117,6 +117,12 @@ passport.use(new DiscordStrategy({
 
 const app = express(); 
 app.use(express.json()); 
+app.use((req, res, next) => {
+  if (req.url.startsWith('//')) req.url = req.url.replace(/^\/+/, '/');
+  next();
+});
+
+app.use('/img', express.static(path.join(__dirname, 'img')));
 app.use('/img', express.static(path.join(__dirname, 'img')));
 app.use(express.static(path.join(__dirname, 'public')));
 app.set('trust proxy', 1);
