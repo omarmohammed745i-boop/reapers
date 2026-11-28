@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Reapers | الترتيب</title>
+<link rel="icon" type="image/png" href="./img/logo.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .rank-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+  .rank-table th { color: #888; padding: 15px; text-align: right; border-bottom: 2px solid #333; }
+  .rank-table td { background: var(--card); padding: 20px 15px; border-top: 1px solid #333; border-bottom: 1px solid #333; }
+  .rank-table td:first-child { border-right: 1px solid #333; border-radius: 0 12px 12px 0; text-align: center; font-size: 1.5rem; font-weight: bold; color: var(--y); }
+  .rank-table td:last-child { border-left: 1px solid #333; border-radius: 12px 0 0 12px; color: var(--y); font-weight: bold; font-size: 1.4rem; }
+  .member-data { display: flex; align-items: center; gap: 15px; }
+  .member-data img { width: 60px; height: 60px; border-radius: 10px; border: 2px solid #333; object-fit: cover; }
+  .role { font-size: 0.85rem; color: var(--y); background: #222; padding: 3px 10px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<img id="site-logo" class="site-logo" src="/img/logo.png" alt="" onerror="this.style.display='none'">
+<main style="padding: 150px 20px 50px; max-width: 1000px; margin: 0 auto;">
+  <h1 style="text-align:center; color:var(--y); font-size:3rem; margin-bottom:40px;">🏆 ترتيب الساعات</h1>
+  <table class="rank-table">
+    <thead><tr><th>#</th><th>العضو</th><th>الرتبة</th><th style="text-align:left;">الساعات</th></tr></thead>
+    <tbody id="rank-body"></tbody>
+  </table>
+</main>
+<script src="/nav.js"></script>
+<script src="/footer.js"></script>
+<script>
+  fetch('/api/state').then(r => r.json()).then(data => {
+    document.getElementById('rank-body').innerHTML = data.members.map((m, i) => {
+      const medal = ['🥇','🥈','🥉'][i] || i + 1;
+      return `<tr><td>${medal}</td><td><div class="member-data"><img src="${m.avatar}"><span style="font-weight:bold;">${m.name}</span></div></td><td><span class="role">${m.role}</span></td><td>${m.week} س</td></tr>`;
+    }).join('');
+  });
+</script>
+</body>
+</html>

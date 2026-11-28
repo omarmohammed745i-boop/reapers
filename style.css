@@ -1,0 +1,464 @@
+:root { --y: #FFC800; --bg: #0a0a0a; --card: #151515; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Cairo, sans-serif; background: var(--bg); color: #fff; overflow-x: hidden; }
+
+.site-logo { position: fixed; bottom: 30px; left: 20px; height: 70px; z-index: 200; filter: drop-shadow(0 0 10px #000); animation: logoFloat 3s ease-in-out infinite, logoPulse 2s infinite alternate; pointer-events: none; }
+@keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes logoPulse { from { filter: drop-shadow(0 0 10px #000) drop-shadow(0 0 0px var(--y)); } to { filter: drop-shadow(0 0 10px #000) drop-shadow(0 0 20px var(--y)); } }
+
+#main-nav { position: fixed; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 40px; background: #000a; backdrop-filter: blur(10px); z-index: 90; border-bottom: 1px solid #333; transform: translateY(-100%); opacity: 0; transition: transform 0.5s ease, opacity 0.5s ease; }
+#main-nav.show { transform: translateY(0); opacity: 1; }
+.logo-text { font-size: 2.8rem; font-weight: 900; color: var(--y); letter-spacing: 4px; text-shadow: 0 0 15px #ffc80088; }
+.nav-links { display: flex; gap: 25px; align-items: center; }
+.nav-links a { color: #fff; text-decoration: none; font-weight: 700; font-size: 1.1rem; transition: 0.3s; padding: 5px 0; position: relative; }
+.nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0%; height: 2px; background: var(--y); transition: 0.3s; }
+.nav-links a:hover { color: var(--y); }
+.nav-links a:hover::after { width: 100%; }
+.nav-auth { display: flex; gap: 12px; align-items: center; }
+#guest-btns { display: flex; gap: 10px; }
+.btn-primary, .btn-secondary { padding: 8px 16px; font-size: 0.9rem; border-radius: 6px; text-decoration: none; font-weight: bold; transition: 0.3s; }
+.btn-primary { background: var(--y); color: #000; border: 2px solid var(--y); }
+.btn-primary:hover { background: transparent; color: var(--y); }
+.btn-secondary { background: transparent; color: var(--y); border: 2px solid var(--y); }
+.btn-secondary:hover { background: var(--y); color: #000; }
+#user-profile { display: flex; align-items: center; gap: 10px; }
+
+#hero-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; transition: transform 0.1s linear, opacity 0.3s ease; pointer-events: none; padding: 0 20px; }
+#hero-img-wrapper { width: 100%; max-width: 90vw; display: flex; justify-content: center; }
+#hero-img { width: 100%; height: auto; max-height: 90vh; object-fit: contain; filter: drop-shadow(0 0 40px #ffc80088); border-radius: 16px; }
+#animation-space { height: 150vh; }
+
+#main-content { position: relative; z-index: 10; padding: 150px 20px 50px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.hero-title { font-size: clamp(3rem, 8vw, 6rem); font-weight: 900; color: var(--y); letter-spacing: 4px; text-shadow: 0 0 40px #ffc80088; margin-bottom: 10px; opacity: 0; transform: scale(0.5); transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.hero-subtitle { font-size: 1.3rem; color: #ccc; margin-bottom: 30px; opacity: 0; transform: scale(0.5); transition: all 0.6s ease 0.2s; }
+#hero-buttons { display: flex; justify-content: center; width: 100%; margin-bottom: 40px; opacity: 0; transform: scale(0.5); transition: all 0.6s ease 0.4s; }
+#main-content.reveal .hero-title, #main-content.reveal .hero-subtitle, #main-content.reveal #hero-buttons { opacity: 1; transform: scale(1); }
+
+.btn-group { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+.btn-submit, .btn-discord, .hero-btn-primary, .hero-btn-secondary { padding: 15px 30px; border-radius: 12px; font-weight: bold; font-size: 1.1rem; text-decoration: none; transition: 0.3s; }
+.btn-submit { background: var(--y); color: #000; box-shadow: 0 0 20px #ffc80066; }
+.btn-submit:hover { transform: scale(1.05); box-shadow: 0 0 30px #ffc800; }
+.btn-discord { background: #5865F2; color: #fff; box-shadow: 0 0 20px #5865F266; }
+.btn-discord:hover { transform: scale(1.05); box-shadow: 0 0 30px #5865F2; }
+.hero-btn-primary { background: var(--y); color: #000; }
+.hero-btn-primary:hover { transform: scale(1.05); }
+.hero-btn-secondary { background: transparent; color: var(--y); border: 2px solid var(--y); }
+.hero-btn-secondary:hover { background: var(--y); color: #000; }
+
+#about-section { width: 100%; max-width: 800px; background: var(--card); border: 1px solid #ffc80044; border-radius: 16px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; opacity: 0; transform: translateY(50px); transition: all 0.8s ease; margin-top: 100px; }
+#main-content.reveal #about-section { opacity: 1; transform: translateY(0); }
+#about-section h2 { color: var(--y); margin-bottom: 20px; font-size: 2rem; }
+#about-section p { font-size: 1.1rem; line-height: 1.8; color: #ccc; }
+
+.hidden { display: none !important; }
+/* ==========================================
+   صفحة الأدمن (الـ Sidebar والصفحات)
+   ========================================== */
+.admin-sidebar {
+  position: fixed;
+  top: 0; right: 0; /* عربي */
+  width: 240px;
+  height: 100vh;
+  background: #111;
+  border-left: 1px solid #333;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+}
+.sidebar-logo {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--y);
+  text-align: center;
+  margin-bottom: 30px;
+  border-bottom: 1px solid #333;
+  padding-bottom: 15px;
+}
+.sidebar-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+.sidebar-links a {
+  display: block;
+  padding: 12px 15px;
+  color: #ccc;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: 0.3s;
+  font-weight: bold;
+}
+.sidebar-links a:hover, .sidebar-links a.active {
+  background: #ffc80022;
+  color: var(--y);
+  transform: translateX(-5px);
+}
+
+.admin-main {
+  margin-right: 240px;
+  padding: 30px;
+  min-height: 100vh;
+}
+
+.login-card {
+  max-width: 400px;
+  margin: 100px auto;
+  background: var(--card);
+  padding: 40px;
+  border-radius: 16px;
+  border: 1px solid #ffc80044;
+  text-align: center;
+}
+.login-card h2 { color: var(--y); margin-bottom: 20px; }
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: #0d0d0d;
+  color: #fff;
+}
+.login-card button {
+  width: 100%;
+  padding: 12px;
+  background: var(--y);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.stat-card {
+  background: var(--card);
+  border: 1px solid #ffc80044;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+}
+.stat-card b { display: block; font-size: 2.5rem; color: var(--y); }
+.stat-card span { color: #999; }
+
+.application-card, .member-admin-card, .member-videos-card {
+  background: var(--card);
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.member-videos-card summary {
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--y);
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.video-item {
+  display: flex;
+  gap: 15px;
+  background: #0d0d0d;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+.video-item video { width: 250px; max-width: 100%; border-radius: 8px; }
+
+.accept-btn { background: #4caf50; color: #fff; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; }
+.reject-btn { background: #f44336; color: #fff; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; }
+
+.member-admin-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* زرار الـ danger اللي بيستخدم في الفصل والحذف */
+button.danger { background: #b3261e; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+button.sec { background: #333; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+/* ==========================================
+   ستايل السكرول (Scrollbar) - أصفر وفخم
+   ========================================== */
+
+/* المتصفحات اللي بتدعم webkit (كروم، إيدج، سفاري، أوبرا) */
+::-webkit-scrollbar {
+  width: 16px;  /* كبرنا العرض من 12 لـ 16 */
+  height: 16px; /* كبرنا العرض الأفقي */
+}
+
+/* الخلفية بتاعة السكرول (المسار) */
+::-webkit-scrollbar-track {
+  background: #080808; /* أسود أغمق شوية */
+  border-radius: 10px;
+  border-left: 1px solid #222; /* خط خفيف يفصله عن الصفحة */
+}
+
+/* الزرار المتحرك نفسه (thumb) */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #FFC800, #a07800); /* تدرج لوني أصفر فخم */
+  border-radius: 10px;
+  border: 3px solid #080808; /* إطار أسود يخليه شكله بارز */
+  box-shadow: 0 0 15px rgba(255, 200, 0, 0.8); /* Glow أصفر قوي */
+  transition: 0.3s;
+}
+
+/* لما تقف بالماوس على الزرار */
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffdf5a, #FFC800); /* يفتح شوية */
+  box-shadow: 0 0 25px rgba(255, 200, 0, 1); /* Glow أقوى */
+}
+
+/* الزراير اللي فوق وتحت السكرول (الأسهم) */
+::-webkit-scrollbar-button {
+  background: #1a1a1a;
+  display: block;
+  height: 20px; /* كبرنا الأسهم */
+  border-radius: 5px;
+  border: 1px solid #333;
+}
+
+::-webkit-scrollbar-button:hover {
+  background: var(--y);
+  box-shadow: 0 0 10px var(--y);
+}
+
+/* ==========================================
+   دعم فايرفوكس (Firefox)
+   ========================================== */
+* {
+  scrollbar-width: auto; /* عرض تلقائي (بيبقى أعرض من thin) */
+  scrollbar-color: var(--y) #080808; /* اللون الأصفر للمتحرك، والأسود للخلفية */
+}
+/* ==========================================
+   Scroll Down Indicator (ماوس في الجنب اليمين في النص)
+   ========================================== */
+#scroll-down {
+  position: absolute;
+  top: 50%; /* في نص الشاشة عمودياً */
+  right: 40px; /* في الجنب اليمين */
+  transform: translateY(-50%); /* عشان يتظبط في النص بالظبط */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--y);
+  font-weight: bold;
+  font-size: 0.9rem;
+  z-index: 110;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+/* شكل الماوس */
+.mouse {
+  width: 30px;
+  height: 50px;
+  border: 2px solid var(--y);
+  border-radius: 20px;
+  position: relative;
+  box-shadow: 0 0 10px rgba(255, 200, 0, 0.5);
+}
+
+/* العجلة اللي بتتحرك جوة الماوس */
+.wheel {
+  width: 4px;
+  height: 10px;
+  background: var(--y);
+  border-radius: 2px;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: scrollWheel 1.5s infinite;
+  box-shadow: 0 0 5px var(--y);
+}
+
+/* أنيميشن العجلة */
+@keyframes scrollWheel {
+  0% { top: 10px; opacity: 1; }
+  100% { top: 25px; opacity: 0; }
+}
+
+/* لما نعمل سكرول، نخفي المؤشر */
+#hero-container.scrolled #scroll-down {
+  opacity: 0;
+}
+/* ==========================================
+   تحسين شكل الخطوط والـ Placeholders
+   ========================================== */
+
+/* تحسين خط الـ Inputs والـ Textareas */
+input, textarea, select {
+  font-family: 'Cairo', sans-serif; /* تأكيد على الخط */
+  font-weight: 600; /* خط سميك شوية */
+  letter-spacing: 0.5px; /* مسافة بسيطة بين الحروف */
+}
+
+/* ستايل الـ placeholder */
+::placeholder {
+  color: #888; /* لون رمادي مريح */
+  opacity: 0.7; /* شفافية خفيفة */
+  font-weight: 400; /* خط عادي مش سميك أوي */
+  font-style: italic; /* مايل شوية */
+  letter-spacing: 0.5px;
+}
+
+/* ستايل الـ placeholder لما تدوس على الخانة */
+input:focus::placeholder,
+textarea:focus::placeholder {
+  color: var(--y); /* يبقى أصفر */
+  opacity: 1;
+  transition: 0.3s ease;
+}
+
+/* تحسين شكل الخانات نفسها */
+input, textarea, select {
+  transition: all 0.3s ease; /* حركة ناعمة */
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--y) !important; /* إطار أصفر لما تدوس */
+  box-shadow: 0 0 10px rgba(255, 200, 0, 0.2); /* إضاءة خفيفة */
+  outline: none;
+}
+
+/* خط العنوان في الناف بار */
+.logo-text {
+  font-family: 'Cairo', sans-serif;
+  font-weight: 900;
+  letter-spacing: 3px; /* مسافة بين حروف اسم العصابة */
+}
+
+/* تحسين خط العناوين الكبيرة */
+h1, h2 {
+  font-family: 'Cairo', sans-serif;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+/* تحسين خط النصوص العادية */
+p, span, div {
+  font-family: 'Cairo', sans-serif;
+  font-weight: 400;
+}
+
+/* تحسين خط الزراير */
+button, .btn-primary, .btn-secondary, .btn-submit, .btn-discord {
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+/* ==========================================
+   تنسيق الفوتر (Footer)
+   ========================================== */
+.site-footer {
+  background: #050505; /* أسود غامق جداً */
+  border-top: 1px solid #222;
+  padding: 50px 20px 20px;
+  margin-top: 50px;
+  position: relative;
+  z-index: 10;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.footer-section h2.footer-logo {
+  font-size: 2.5rem;
+  color: var(--y);
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
+  text-shadow: 0 0 15px #ffc80088;
+}
+
+.footer-section p {
+  color: #888;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.footer-section h3 {
+  color: #fff;
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  position: relative;
+  padding-bottom: 8px;
+}
+
+.footer-section h3::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 40px;
+  height: 2px;
+  background: var(--y);
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+}
+
+.footer-links li {
+  margin-bottom: 10px;
+}
+
+.footer-links a {
+  color: #888;
+  text-decoration: none;
+  transition: 0.3s;
+  display: inline-block;
+}
+
+.footer-links a:hover {
+  color: var(--y);
+  transform: translateX(-5px); /* حركة بسيطة لليسار */
+}
+
+/* زرار الديسكورد */
+.discord-btn {
+  display: inline-block;
+  background: #5865F2;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+  margin-top: 10px;
+}
+
+.discord-btn:hover {
+  background: #4752C4;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(88, 101, 242, 0.4);
+}
+
+.discord-btn i {
+  margin-left: 8px;
+}
+
+/* الجزء السفلي (الحقوق) */
+.footer-bottom {
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid #1a1a1a;
+  color: #555;
+  font-size: 0.85rem;
+}
