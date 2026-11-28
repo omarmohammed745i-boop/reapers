@@ -87,8 +87,8 @@ window.showDashboard = async (name) => {
   }
   
   // بنجيب حالة التاسك
-  const taskData = await api('/api/tasks/current');
-  const taskStatus = taskData.task ? (taskData.task.statuses[name] || 'missed') : 'missed';
+const taskData = await api('/api/tasks/current');
+const taskStatus = taskData.task && taskData.task.statuses ? (taskData.task.statuses[name] || 'missed') : 'missed';
   
   let taskText = '❌ مسلمش';
   if (taskStatus === 'done') taskText = '✅ سلم كامل';
