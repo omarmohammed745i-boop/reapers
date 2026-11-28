@@ -80,7 +80,7 @@ const Asset = mongoose.model('Asset', new mongoose.Schema({
 // ==========================================
 // إعدادات السيرفر
 // ==========================================
-const UP = path.join(__dirname, 'uploads'), IMG = path.join(__dirname, 'public', 'img');
+const UP = path.join(__dirname, 'uploads'), IMG = path.join(__dirname, 'img');
 [UP, IMG].forEach(d => fs.mkdirSync(d, { recursive: true }));
 
 const weekStart = (d = new Date()) => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 1) % 7)); return x.getTime(); };
@@ -115,7 +115,7 @@ passport.use(new DiscordStrategy({
 
 const app = express(); 
 app.use(express.json()); 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 app.use(session({ secret: 'reapers_secret_key', resave: false, saveUninitialized: false }));
 app.use(passport.initialize());
 app.use(passport.session());
