@@ -1,7 +1,7 @@
 const express = require('express'), multer = require('multer'), fs = require('fs'),
       path = require('path'), crypto = require('crypto');
 const passport = require('passport');
-const MongoStore = require('connect-mongo');
+const { MongoStore } = require('connect-mongo');
 const DiscordStrategy = require('passport-discord').Strategy;
 const session = require('express-session');
 const mongoose = require('mongoose'); // ✅ ربط MongoDB
