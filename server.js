@@ -1,6 +1,7 @@
 const express = require('express'), multer = require('multer'), fs = require('fs'),
       path = require('path'), crypto = require('crypto');
 const passport = require('passport');
+const MongoStore = require('connect-mongo');
 const DiscordStrategy = require('passport-discord').Strategy;
 const session = require('express-session');
 const mongoose = require('mongoose'); // ✅ ربط MongoDB
@@ -126,10 +127,19 @@ app.use('/img', express.static(path.join(__dirname, 'img')));
 app.use('/img', express.static(path.join(__dirname, 'img')));
 app.use(express.static(path.join(__dirname, 'public')));
 app.set('trust proxy', 1);
-app.use(session({
-    secret: SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false
+app.use(session({ 
+  secret: 'reapers_secret_key', 
+  resave: false, 
+  saveUninitialized: false,
+  store: MongoStore.create({ 
+    mongoUrl: MONGODB_URI,
+    collectionName: 'sessions',
+    ttl: 30 * 24 * 60 * 60 // مدة الصلاحية 30 يوم
+  }),
+  cookie: { 
+    maxAge: 30 * 24 * 60 * 60 * 1000, // الكوكيز هتفضل شغالة 30 يوم
+    secure: false // عشان تشتغل على localhost، ولو هترفع على استضافة بـ https غيرها لـ true
+  }
 }));
 app.use(passport.initialize());
 app.use(passport.session());
