@@ -28,36 +28,29 @@ async function showPanel() {
   $('#login-screen').style.display = 'none';
   $('#admin-panel').style.display = 'block';
   loadMembers();
-  loadAdminTasks();
-  loadRank();
 }
 
 // التنقل بين الصفحات
 document.querySelectorAll('.sidebar a[data-tab]').forEach(link => {
   link.onclick = (e) => {
     e.preventDefault();
-    
-    // 1. نشيل كلاس active من كل اللينكات والتابات
     document.querySelectorAll('.sidebar a').forEach(l => l.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    
-    // 2. نضيف كلاس active للينك اللي اتضغط عليه
     link.classList.add('active');
     
-    // 3. نظهر التاب بتاعه
     const tabId = link.dataset.tab;
     $(`#tab-${tabId}`).classList.add('active');
     
-    // 4. نشغل دالة تحميل البيانات المناسبة
     if (tabId === 'members') loadMembers();
     if (tabId === 'applications') loadApplications();
     if (tabId === 'videos') loadVideos();
     if (tabId === 'tasks') loadAdminTasks();
+    if (tabId === 'leaves') loadLeaves();
     if (tabId === 'rank') loadRank();
   };
 });
 
-// تحميل الأعضاء
+// 1. الأعضاء
 async function loadMembers() {
   const d = await api('/api/admin/data');
   if (d.error) return;
@@ -70,40 +63,19 @@ async function loadMembers() {
           <span style="color:#888; font-size:0.8rem;">${esc(m.role)}</span>
         </div>
       </div>
-                  <!-- التحذيرات -->
-      <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
-        <button class="flex-btn" onclick="warnMember('${esc(m.name)}')" style="background:#ffc107; color:#000;">⚠️ تحذير (${m.warnings || 0}/3)</button>
-        <button class="flex-btn" onclick="clearWarns('${esc(m.name)}')" style="background:#4caf50; color:#fff;">✅ إزالة التحذيرات</button>
-        <button class="flex-btn" onclick="demoteMember('${esc(m.name)}')" style="background:#c62828;">❌ إلغاء الترسيم</button>
-      </div>
       <button class="danger-btn" onclick="deleteMember(event, '${esc(m.name)}')">🗑 حذف</button>
     </div>
   `).join('');
 }
 
-  // إظهار الداشبورد
+// داشبورد العضو (التحذيرات والرتبة)
 window.showDashboard = async (name) => {
   const d = await api('/api/admin/data');
-  
-  // بنجيب العضو من البيانات
   const m = d.members.find(x => x.name === name);
-  if (!m) {
-    alert('العضو مش موجود');
-    return;
-  }
+  if (!m) return;
   
-  // بنجيب حالة التاسك
-const taskData = await api('/api/tasks/current');
-const taskStatus = taskData.task && taskData.task.statuses ? (taskData.task.statuses[name] || 'missed') : 'missed';
-  
-  let taskText = '❌ مسلمش';
-  if (taskStatus === 'done') taskText = '✅ سلم كامل';
-  if (taskStatus === 'partial') taskText = '⚠️ سلم ناقص';
-
   const dashboard = $('#member-dashboard');
   dashboard.style.display = 'block';
-  
-  // هنا الكود اللي بيرسم الكارت (اللي كان ناقص عندك)
   dashboard.innerHTML = `
     <div class="card" style="border-color: #ffc80044;">
       <h3 style="color:var(--y); margin-bottom:15px;">📊 لوحة تحكم: ${esc(m.name)}</h3>
@@ -118,8 +90,8 @@ const taskStatus = taskData.task && taskData.task.statuses ? (taskData.task.stat
           <div style="color:#888; font-size:0.9rem;">إجمالي الساعات</div>
         </div>
         <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
-          <div style="font-size:1.2rem; color:${taskStatus === 'done' ? '#4caf50' : taskStatus === 'partial' ? '#ffc107' : '#f44336'};">${taskText}</div>
-          <div style="color:#888; font-size:0.9rem;">حالة التاسك</div>
+          <div style="font-size:1.8rem; color:#f44336;">${m.warnings || 0}</div>
+          <div style="color:#888; font-size:0.9rem;">تحذيرات</div>
         </div>
       </div>
 
@@ -135,10 +107,11 @@ const taskStatus = taskData.task && taskData.task.statuses ? (taskData.task.stat
         <button class="flex-btn" onclick="changeRole('${esc(m.name)}')">حفظ الرتبة</button>
       </div>
 
-      <!-- أزرار المكافئات والعقاب -->
-      <div style="display:flex; gap:10px; margin-bottom:20px;">
-        <button class="flex-btn" onclick="rewardMember('${esc(m.name)}')" style="background:#4caf50;">🎁 مكافأة (+5)</button>
-        <button class="flex-btn" onclick="punishMember('${esc(m.name)}')" style="background:#c62828;">⚠️ عقاب (-5)</button>
+      <!-- أزرار التحذيرات -->
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+        <button class="warning-btn" onclick="warnMember('${esc(m.name)}')">⚠️ تحذير</button>
+        <button class="success-btn" onclick="clearWarns('${esc(m.name)}')">✅ إزالة التحذيرات</button>
+        <button class="danger-btn" onclick="demoteMember('${esc(m.name)}')">❌ إلغاء الترسيم</button>
       </div>
 
       <button onclick="document.getElementById('member-dashboard').style.display='none'" class="flex-btn" style="width:100%; background:#333;">إغلاق</button>
@@ -146,248 +119,157 @@ const taskStatus = taskData.task && taskData.task.statuses ? (taskData.task.stat
   `;
 };
 
-// دالة تغيير الرتبة
 window.changeRole = async (name) => {
   const newRole = document.getElementById(`role-select-${name}`).value;
   await api(`/api/admin/member/${encodeURIComponent(name)}/role`, 'POST', { role: newRole });
   alert('تم تغيير الرتبة بنجاح ✔');
-  loadMembers(); 
-  document.getElementById('member-dashboard').style.display = 'none'; 
+  loadMembers();
+  document.getElementById('member-dashboard').style.display = 'none';
 };
 
-// دالة المكافأة
-window.rewardMember = async (name) => {
-  await api(`/api/admin/member/${encodeURIComponent(name)}/reward`, 'POST');
-  showDashboard(name); // عشان يحدث الأرقام
+window.warnMember = async (name) => {
+  if (confirm('توجيه تحذير للعضو؟ (التحذير الثالث = فصل)')) {
+    const r = await api(`/api/admin/member/${encodeURIComponent(name)}/warn`, 'POST');
+    alert(r.msg);
+    showDashboard(name); // تحديث الداشبورد عشان الرقم يتغير
+  }
 };
 
-// دالة العقاب
-window.punishMember = async (name) => {
-  await api(`/api/admin/member/${encodeURIComponent(name)}/punish`, 'POST');
-  showDashboard(name); // عشان يحدث الأرقام
+window.clearWarns = async (name) => {
+  if (confirm('إزالة كل التحذيرات؟')) {
+    await api(`/api/admin/member/${encodeURIComponent(name)}/clear-warns`, 'POST');
+    alert('تم إزالة التحذيرات ✔');
+    showDashboard(name);
+  }
 };
 
-// تحميل التاسكات
+window.demoteMember = async (name) => {
+  if (confirm('إلغاء الترسيم؟ (هيتم مسحه من الأعضاء)')) {
+    await api(`/api/admin/member/${encodeURIComponent(name)}/demote`, 'POST');
+    alert('تم إلغاء الترسيم ✔');
+    loadMembers();
+    document.getElementById('member-dashboard').style.display = 'none';
+  }
+};
+
+// 2. التقديمات
+async function loadApplications() {
+  const d = await api('/api/admin/applications');
+  const container = $('#applications-list');
+  if (!d.applications || d.applications.length === 0) {
+    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش تقديمات.</p>';
+    return;
+  }
+
+  const grouped = {};
+  d.applications.forEach(app => {
+    const date = new Date(app.date).toLocaleDateString('ar-EG');
+    if (!grouped[date]) grouped[date] = [];
+    grouped[date].push(app);
+  });
+
+  container.innerHTML = Object.keys(grouped).map(date => `
+    <details class="card" style="margin-bottom:15px;">
+      <summary style="color:var(--y); font-weight:bold;">📅 ${date} (${grouped[date].length})</summary>
+      ${grouped[date].map(app => `
+        <div style="background:#0d0d0d; padding:15px; margin-top:10px; border-radius:8px;">
+          <p><b>الاسم:</b> ${esc(app.discordUser)}</p>
+          <p><b>الرول بلاي:</b> ${esc(app.rpName)}</p>
+          <div style="margin-top:10px;">
+            ${app.status === 'pending' ? `
+              <button class="success-btn" onclick="acceptApp('${app.id}')">✅ قبول</button>
+              <button class="danger-btn" onclick="rejectApp('${app.id}')">❌ رفض</button>
+            ` : (app.status === 'accepted' ? '✅ مقبول' : '❌ مرفوض')}
+          </div>
+        </div>
+      `).join('')}
+    </details>
+  `).join('');
+}
+
+window.acceptApp = async (id) => {
+  await api(`/api/admin/applications/${id}/accept`, 'POST');
+  loadApplications();
+};
+window.rejectApp = async (id) => {
+  await api(`/api/admin/applications/${id}/reject`, 'POST');
+  loadApplications();
+};
+
+// 3. الفيديوهات
+async function loadVideos() {
+  const d = await api('/api/admin/data');
+  const container = $('#videos-list');
+  if (!d.videos || d.videos.length === 0) {
+    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش فيديوهات.</p>';
+    return;
+  }
+
+  container.innerHTML = d.videos.map(v => `
+    <div class="card" style="margin-bottom:10px;">
+      <video controls preload="metadata" src="/api/admin/video/${v.id}/file?t=${token}" style="width:100%; max-width:400px; border-radius:8px;"></video>
+      <div style="display:flex; gap:10px; margin-top:10px; align-items:center;">
+        <input type="number" id="h-${v.id}" value="${v.hours}" style="width:80px; padding:8px; border-radius:6px; border:1px solid #333; background:#000; color:#fff;"> س
+        <button class="flex-btn" onclick="approveVideo('${v.id}')">اعتماد</button>
+        <button class="danger-btn" onclick="deleteVideo('${v.id}')">🗑 حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.approveVideo = async (id) => {
+  const hours = document.getElementById('h-' + id).value;
+  await api('/api/admin/video/' + id + '/hours', 'POST', { hours });
+  loadVideos();
+};
+window.deleteVideo = async (id) => {
+  if (confirm('حذف الفيديو؟')) {
+    await api('/api/admin/video/' + id, 'DELETE');
+    loadVideos();
+  }
+};
+
+// 4. التاسكات
 async function loadAdminTasks() {
   const data = await api('/api/tasks/current');
   const container = $('#admin-task-status');
   if (!data.task) {
-    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش تاسك منشور حالياً.</p>';
+    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش تاسك.</p>';
     return;
   }
+
   container.innerHTML = `
     <div class="card">
       <h3 style="color:var(--y);">${esc(data.task.title)}</h3>
       <p>${esc(data.task.description)}</p>
     </div>
-    <h3 style="color:var(--y); margin-bottom:15px;">👥 حالة الأعضاء:</h3>
     ${data.members.map(m => `
-      <div class="member-row" style="cursor:default;">
-        <div class="member-info">
-          <img src="${m.avatar || '/img/logo.png'}">
-          <b>${esc(m.name)}</b>
-        </div>
-        <div style="display:flex; gap:5px;">
-          <button class="success-btn" onclick="setTaskStatus('${esc(m.name)}', 'done')">✅ سلم</button>
-          <button class="warning-btn" onclick="setTaskStatus('${esc(m.name)}', 'partial')">⚠️ ناقص</button>
-          <button class="danger-btn" onclick="setTaskStatus('${esc(m.name)}', 'missed')">❌ مسلمش</button>
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <b>${esc(m.name)}</b>
+        <div>
+          <button class="success-btn" onclick="setTaskStatus('${esc(m.name)}', 'done')">✅</button>
+          <button class="warning-btn" onclick="setTaskStatus('${esc(m.name)}', 'partial')">⚠️</button>
+          <button class="danger-btn" onclick="setTaskStatus('${esc(m.name)}', 'missed')">❌</button>
         </div>
       </div>
     `).join('')}
   `;
 }
 
-// نشر تاسك
 $('#create-task-btn')?.addEventListener('click', async () => {
-  const title = $('#task-title').value.trim();
-  if (!title) return alert('اكتب عنوان التاسك');
+  const title = $('#task-title').value;
+  if (!title) return alert('اكتب العنوان');
   await api('/api/admin/tasks/create', 'POST', { title, description: $('#task-desc').value });
   alert('تم النشر ✔');
   loadAdminTasks();
 });
 
-// تغيير حالة التاسك
 window.setTaskStatus = async (name, status) => {
   await api('/api/admin/tasks/status', 'POST', { memberName: name, status });
   loadAdminTasks();
 };
 
-// تحميل الترتيب
-async function loadRank() {
-  const d = await api('/api/admin/data');
-  const sorted = [...d.members].sort((a,b) => b.week - a.week);
-  $('#rank-list').innerHTML = `
-    <table style="width:100%; border-collapse:collapse;">
-      <thead><tr><th style="color:var(--y); padding:10px; border-bottom:2px solid var(--y); text-align:right;">#</th><th style="color:var(--y); text-align:right;">العضو</th><th style="color:var(--y); text-align:right;">الساعات</th></tr></thead>
-      <tbody>
-        ${sorted.map((m, i) => `<tr style="border-bottom:1px solid #222;"><td style="padding:10px;">${i+1}</td><td style="padding:10px;">${esc(m.name)}</td><td style="padding:10px; color:var(--y); font-weight:bold;">${m.week}</td></tr>`).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-// تشغيل تلقائي
-if (token) showPanel();
-// إضافة عضو جديد
-document.getElementById('add-member-btn')?.addEventListener('click', async () => {
-  const name = document.getElementById('add-name').value.trim();
-  const discordId = document.getElementById('add-discord-id').value.trim();
-  const role = document.getElementById('add-role').value;
-  const msg = document.getElementById('add-member-msg');
-  
-  if (!name || !discordId) {
-    msg.textContent = 'اكتب اسم الكاركتر والـ Discord ID';
-    msg.style.color = '#f44336';
-    return;
-  }
-
-  msg.textContent = 'جاري التحقق من الـ ID...';
-  msg.style.color = '#ffc107';
-
-  const btn = document.getElementById('add-member-btn');
-  btn.textContent = '...';
-  btn.disabled = true;
-
-  const r = await api('/api/admin/member/add', 'POST', { name, discordId, role });
-  
-  btn.textContent = 'إضافة';
-  btn.disabled = false;
-
-  if (r.error) {
-    msg.textContent = r.error;
-    msg.style.color = '#f44336';
-  } else {
-    msg.textContent = 'تم إضافة العضو بنجاح ✔';
-    msg.style.color = '#4caf50';
-    document.getElementById('add-name').value = '';
-    document.getElementById('add-discord-id').value = '';
-    loadMembers(); // تحديث القائمة
-    setTimeout(() => msg.textContent = '', 3000);
-  }
-});
-// ==========================================
-// 📝 صفحة التقديمات (مجمعة بالتاريخ)
-// ==========================================
-  async function loadApplications() {
-  const d = await api('/api/admin/applications');
-  const container = $('#applications-list');
-  
-  if (!d.applications || d.applications.length === 0) {
-    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش تقديمات حالياً.</p>';
-    return;
-  }
-
-  // بنجمع التقديمات حسب التاريخ
-  const groupedByDate = {};
-  d.applications.forEach(app => {
-    const dateStr = new Date(app.date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
-    if (!groupedByDate[dateStr]) groupedByDate[dateStr] = [];
-    groupedByDate[dateStr].push(app);
-  });
-
-  container.innerHTML = Object.keys(groupedByDate).map(date => `
-    <details class="card" style="margin-bottom:15px; cursor:pointer;">
-      <summary style="font-size:1.2rem; font-weight:bold; color:var(--y); padding:10px 0;">📅 ${date} (${groupedByDate[date].length} تقديم)</summary>
-      <div style="margin-top:15px; display:flex; flex-direction:column; gap:10px;">
-        ${groupedByDate[date].map(app => `
-          <details style="background:#0d0d0d; padding:15px; border-radius:8px; border:1px solid #333; cursor:pointer;">
-            <summary style="font-weight:bold; color:#ccc;">👤 ${esc(app.discordUser)}</summary>
-            <div style="margin-top:15px; padding-top:15px; border-top:1px solid #222;">
-              <p><b>الاسم الحقيقي:</b> ${esc(app.realName)}</p>
-              <p><b>اسم الرول بلاي:</b> ${esc(app.rpName)}</p>
-              <p><b>الخبرة:</b> ${esc(app.experience)}</p>
-              <p><b>عرفت العيلة منين:</b> ${esc(app.source)}</p>
-              <p><b>سبب الانضمام:</b> ${esc(app.reason)}</p>
-              <p><b>ديسكورد ID:</b> ${esc(app.discordId)}</p>
-              
-              ${app.status === 'pending' ? `
-                <div style="margin-top:15px; display:flex; gap:10px;">
-                  <button class="success-btn" onclick="acceptApp('${app.id}')">✅ قبول</button>
-                  <button class="danger-btn" onclick="rejectApp('${app.id}')">❌ رفض</button>
-                </div>
-              ` : (app.status === 'accepted' ? '<p style="color:#4caf50; font-weight:bold; margin-top:10px;">✅ تم القبول</p>' : '<p style="color:#f44336; font-weight:bold; margin-top:10px;">❌ تم الرفض</p>')}
-            </div>
-          </details>
-        `).join('')}
-      </div>
-    </details>
-  `).join('');
-}
-
-window.acceptApp = async (id) => {
-  if(confirm('قبول الطلب؟ هيضاف للأعضاء على طول.')) {
-    await api('/api/admin/applications/' + id + '/accept', 'POST');
-    loadApplications(); // تحديث الصفحة
-  }
-};
-window.rejectApp = async (id) => {
-  if(confirm('رفض الطلب؟')) {
-    await api('/api/admin/applications/' + id + '/reject', 'POST');
-    loadApplications(); // تحديث الصفحة
-  }
-};
-// ==========================================
-// 🎬 صفحة الفيديوهات (مجمعة بالعضو ثم التاريخ)
-// ==========================================
-async function loadVideos() {
-  const d = await api('/api/admin/data');
-  const container = $('#videos-list');
-  
-  if (!d.videos || d.videos.length === 0) {
-    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش فيديوهات مرفوعة.</p>';
-    return;
-  }
-
-  // بنجمع الفيديوهات حسب اسم العضو
-  const groupedByMember = {};
-  d.videos.forEach(v => {
-    if (!groupedByMember[v.name]) groupedByMember[v.name] = [];
-    groupedByMember[v.name].push(v);
-  });
-
-  // بنبني الـ HTML
-  container.innerHTML = Object.keys(groupedByMember).map(memberName => `
-    <details class="card" style="margin-bottom:15px; cursor:pointer;">
-      <summary style="font-size:1.2rem; font-weight:bold; color:var(--y); padding:10px 0;">👤 ${esc(memberName)} (${groupedByMember[memberName].length} فيديو)</summary>
-      <div style="margin-top:15px; display:flex; flex-direction:column; gap:10px;">
-        ${groupedByMember[memberName].map(v => {
-          const dateStr = new Date(v.date).toLocaleString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-          return `
-            <details style="background:#0d0d0d; padding:15px; border-radius:8px; border:1px solid #333; cursor:pointer;">
-              <summary style="font-weight:bold; color:#ccc;">📅 ${dateStr}</summary>
-              <div style="margin-top:15px; padding-top:15px; border-top:1px solid #222;">
-                <video controls preload="metadata" src="/api/admin/video/${v.id}/file?t=${token}" style="width:100%; max-width:500px; border-radius:8px; background:#000;"></video>
-                <p style="margin-top:10px;"><b>الساعات المعتمدة:</b> ${v.hours} ساعة</p>
-                <div style="display:flex; gap:10px; margin-top:10px;">
-                  <input type="number" step="0.25" min="0" id="h-${v.id}" value="${v.hours}" style="width:80px; padding:8px; border-radius:6px; border:1px solid #333; background:#000; color:#fff;"> س
-                  <button class="flex-btn" onclick="approveVideo('${v.id}')">اعتماد الساعات</button>
-                  <button class="danger-btn" onclick="deleteVideo('${v.id}')">🗑 حذف</button>
-                </div>
-              </div>
-            </details>
-          `;
-        }).join('')}
-      </div>
-    </details>
-  `).join('');
-}
-
-// اعتماد ساعات الفيديو
-window.approveVideo = async (id) => {
-  const hours = document.getElementById('h-' + id).value;
-  await api('/api/admin/video/' + id + '/hours', 'POST', { hours });
-  alert('تم الاعتماد ✔');
-  loadVideos(); // تحديث
-};
-
-// حذف فيديو
-window.deleteVideo = async (id) => {
-  if(confirm('حذف الفيديو؟')) {
-    await api('/api/admin/video/' + id, 'DELETE');
-    loadVideos(); // تحديث
-  }
-};
-// تحميل الأجازات في الأدمن
+// 5. الأجازات
 async function loadLeaves() {
   const leaves = await api('/api/admin/leaves');
   const container = $('#leaves-list');
@@ -398,7 +280,7 @@ async function loadLeaves() {
   }
 
   container.innerHTML = leaves.map(l => `
-    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div>
         <b>${esc(l.name)}</b> - <span style="color:var(--y);">${l.days} أيام</span><br>
         <span style="color:#aaa; font-size:0.9rem;">السبب: ${esc(l.reason)}</span>
@@ -407,7 +289,7 @@ async function loadLeaves() {
         ${l.status === 'pending' ? `
           <button class="success-btn" onclick="acceptLeave('${l._id}')">✅ قبول</button>
           <button class="danger-btn" onclick="rejectLeave('${l._id}')">❌ رفض</button>
-        ` : (l.status === 'accepted' ? '<span style="color:#4caf50; font-weight:bold;">✅ مقبول</span>' : '<span style="color:#f44336; font-weight:bold;">❌ مرفوض</span>')}
+        ` : (l.status === 'accepted' ? '<span style="color:#4caf50;">✅ مقبول</span>' : '<span style="color:#f44336;">❌ مرفوض</span>')}
       </div>
     </div>
   `).join('');
@@ -422,32 +304,50 @@ window.rejectLeave = async (id) => {
   loadLeaves();
 };
 
-// تشغيل الأجازات لما ندوس على التاب
-document.querySelectorAll('.sidebar a[data-tab="leaves"]').forEach(link => {
-  link.addEventListener('click', () => setTimeout(loadLeaves, 100));
-});
-window.warnMember = async (name) => {
-  if (confirm('توجيه تحذير للعضو؟ (التحذير الثالث = فصل)')) {
-    const r = await api(`/api/admin/member/${encodeURIComponent(name)}/warn`, 'POST');
-    alert(r.msg);
-    loadMembers();
-    document.getElementById('member-dashboard').style.display = 'none';
-  }
-};
+// 6. الترتيب
+async function loadRank() {
+  const d = await api('/api/admin/data');
+  const sorted = [...d.members].sort((a, b) => b.week - a.week);
+  $('#rank-list').innerHTML = `
+    <table style="width:100%; border-collapse:collapse;">
+      <thead><tr><th style="color:var(--y); padding:10px; text-align:right;">#</th><th style="color:var(--y); text-align:right;">العضو</th><th style="color:var(--y); text-align:right;">الساعات</th></tr></thead>
+      <tbody>
+        ${sorted.map((m, i) => `<tr style="border-bottom:1px solid #222;"><td style="padding:10px;">${i+1}</td><td style="padding:10px;">${esc(m.name)}</td><td style="padding:10px; color:var(--y);">${m.week}</td></tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
 
-window.demoteMember = async (name) => {
-  if (confirm('إلغاء ترسيم العضو؟ (هيتم مسحه من العصابة ويبقى زائر)')) {
-    await api(`/api/admin/member/${encodeURIComponent(name)}/demote`, 'POST');
-    alert('تم إلغاء ترسيم العضو، بقى زائر خلاص ✔');
+// 7. إضافة عضو
+document.getElementById('add-member-btn')?.addEventListener('click', async () => {
+  const name = document.getElementById('add-name').value.trim();
+  const discordId = document.getElementById('add-discord-id').value.trim();
+  const role = document.getElementById('add-role').value;
+  const msg = document.getElementById('add-member-msg');
+  
+  if (!name || !discordId) {
+    msg.textContent = 'اكتب الاسم والـ Discord ID';
+    msg.style.color = '#f44336';
+    return;
+  }
+
+  const r = await api('/api/admin/member/add', 'POST', { name, discordId, role });
+  
+  if (r.error) {
+    msg.textContent = r.error;
+    msg.style.color = '#f44336';
+  } else {
+    msg.textContent = 'تم الإضافة ✔';
+    msg.style.color = '#4caf50';
+    document.getElementById('add-name').value = '';
+    document.getElementById('add-discord-id').value = '';
     loadMembers();
-    document.getElementById('member-dashboard').style.display = 'none';
   }
-};
-// دالة مسح التحذيرات
-window.clearWarns = async (name) => {
-  if (confirm('هل أنت متأكد من إزالة كل التحذيرات عن هذا العضو؟')) {
-    await api(`/api/admin/member/${encodeURIComponent(name)}/clear-warns`, 'POST');
-    alert('تم إزالة التحذيرات بنجاح ✔');
-    showDashboard(name); // تحديث الكارت
-  }
-};
+});
+
+// تشغيل تلقائي
+if (token) {
+  showPanel();
+} else {
+  $('#login-screen').style.display = 'block';
+}

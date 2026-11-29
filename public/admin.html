@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reapers | لوحة الأدمن</title>
-<link rel="icon" href="/img/logo.png" type="image/png">
+<title>REAPERS – لوحة الأدمن</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  body { display: flex; min-height: 100vh; background: #080808; margin: 0; }
+  body { background: #080808; display: flex; min-height: 100vh; margin: 0; }
   .sidebar { width: 260px; background: #111; border-left: 1px solid #222; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
   .sidebar h2 { color: var(--y); text-align: center; margin-bottom: 20px; }
   .sidebar a { color: #aaa; padding: 14px 18px; text-decoration: none; border-radius: 10px; font-weight: bold; transition: 0.3s; display: block; }
@@ -30,23 +29,26 @@
   .member-info { display: flex; align-items: center; gap: 15px; }
   .member-info img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 2px solid #444; }
   .member-info b { font-size: 1.1rem; }
-  .dashboard-details { background: #111; padding: 20px; border-radius: 12px; margin-top: 20px; border: 1px solid #333; display: none; }
+  .dashboard-details { background: #111; padding: 20px; border-radius: 12px; margin-top: 20px; border: 1px solid #333; }
 </style>
 </head>
 <body>
+
+<!-- القائمة الجانبية -->
 <aside class="sidebar">
   <h2>REAPERS 👑</h2>
   <a href="#" data-tab="members" class="active">👥 الأعضاء</a>
-  <a href="#" data-tab="tasks">📜 التاسكات</a>
-  <a href="#" data-tab="rank">🏆 الترتيب</a>
-    <a href="#" data-tab="applications">📝 التقديمات</a>
+  <a href="#" data-tab="applications">📝 التقديمات</a>
   <a href="#" data-tab="videos">🎬 الفيديوهات</a>
+  <a href="#" data-tab="tasks">📜 التاسكات</a>
   <a href="#" data-tab="leaves">🏖️ الأجازات</a>
+  <a href="#" data-tab="rank">🏆 الترتيب</a>
   <a href="/" style="margin-top:auto; color:#f44336;">← العودة للموقع</a>
 </aside>
 
 <main class="main-content">
-  <!-- شاشة تسجيل الدخول -->
+  
+  <!-- تسجيل الدخول -->
   <div id="login-screen" class="card" style="max-width:400px; margin:100px auto; text-align:center;">
     <h2 style="color:var(--y);">🔒 تسجيل الدخول</h2>
     <input id="admin-user" placeholder="اسم المستخدم" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; background:#0d0d0d; border:1px solid #333; color:#fff;">
@@ -55,18 +57,19 @@
     <p id="login-error" style="color:#f44336; margin-top:10px;"></p>
   </div>
 
-  <!-- لوحة التحكم (بتظهر بعد الدخول) -->
+  <!-- لوحة التحكم -->
   <div id="admin-panel" style="display:none;">
-    <!-- صفحة الأعضاء -->
+    
+    <!-- الأعضاء -->
     <div id="tab-members" class="tab active">
       <h2 style="color:var(--y); margin-bottom:20px;">👥 قائمة الأعضاء</h2>
       
-      <!-- فورم إضافة عضو جديد -->
+      <!-- إضافة عضو -->
       <div class="card" style="margin-bottom:20px; border-color: #ffc80044;">
         <h3 style="color:var(--y); margin-bottom:15px;">➕ إضافة عضو جديد</h3>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="add-name" placeholder="اسم الكاركتر (في اللعبة)" style="flex:1; min-width:200px; padding:12px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333;">
-          <input type="text" id="add-discord-id" placeholder="Discord ID (أرقام فقط)" style="flex:1; min-width:200px; padding:12px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333;">
+          <input type="text" id="add-name" placeholder="اسم الكاركتر" style="flex:1; padding:12px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333;">
+          <input type="text" id="add-discord-id" placeholder="Discord ID" style="flex:1; padding:12px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333;">
           <select id="add-role" style="padding:12px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333;">
             <option value="Boss">Boss</option>
             <option value="Co-Boss">Co-Boss</option>
@@ -78,42 +81,48 @@
         <p id="add-member-msg" style="margin-top:10px; font-weight:bold;"></p>
       </div>
 
-      <!-- قائمة الأعضاء -->
       <div id="members-list"></div>
-      
-      <!-- مكان ظهور الداشبورد (مهم جداً) -->
       <div id="member-dashboard" style="display: none; margin-top: 20px;"></div>
     </div>
-    <!-- صفحة التاسكات -->
+
+    <!-- التقديمات -->
+    <div id="tab-applications" class="tab">
+      <h2 style="color:var(--y); margin-bottom:20px;">📝 التقديمات</h2>
+      <div id="applications-list"></div>
+    </div>
+
+    <!-- الفيديوهات -->
+    <div id="tab-videos" class="tab">
+      <h2 style="color:var(--y); margin-bottom:20px;">🎬 الفيديوهات</h2>
+      <div id="videos-list"></div>
+    </div>
+
+    <!-- التاسكات -->
     <div id="tab-tasks" class="tab">
-      <h2 style="color:var(--y); margin-bottom:20px;">📜 إدارة التاسكات</h2>
-      <div class="card">
-        <h3>➕ إنشاء تاسك جديد</h3>
+      <h2 style="color:var(--y); margin-bottom:20px;">📜 التاسكات</h2>
+      <div class="card" style="margin-bottom:20px;">
         <input id="task-title" placeholder="عنوان التاسك" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333;">
-        <textarea id="task-desc" placeholder="تفاصيل التاسك..." style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333; min-height:80px;"></textarea>
+        <textarea id="task-desc" placeholder="تفاصيل التاسك..." style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; background:#0a0a0a; color:#fff; border:1px solid #333;"></textarea>
         <button id="create-task-btn" class="flex-btn">نشر التاسك</button>
       </div>
       <div id="admin-task-status"></div>
     </div>
-        <!-- صفحة التقديمات -->
-        <div id="tab-applications" class="tab">
-        <h2 style="color:var(--y); margin-bottom:20px;">📝 التقديمات</h2>
-        <div id="applications-list"></div>
-        </div>
-    <!-- صفحة الفيديوهات -->
-    <div id="tab-videos" class="tab">
-      <h2 style="color:var(--y); margin-bottom:20px;">🎬 فيديوهات الأعضاء</h2>
-      <div id="videos-list"></div>
+
+    <!-- الأجازات -->
+    <div id="tab-leaves" class="tab">
+      <h2 style="color:var(--y); margin-bottom:20px;">🏖️ الأجازات</h2>
+      <div id="leaves-list"></div>
     </div>
 
-    <!-- صفحة الترتيب -->
+    <!-- الترتيب -->
     <div id="tab-rank" class="tab">
-      <h2 style="color:var(--y); margin-bottom:20px;">🏆 الترتيب العام</h2>
+      <h2 style="color:var(--y); margin-bottom:20px;">🏆 الترتيب</h2>
       <div id="rank-list"></div>
     </div>
 
   </div>
 </main>
+
 <script src="admin.js"></script>
 </body>
 </html>
