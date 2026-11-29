@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإجازات - REAPERS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  .container { max-width: 600px; margin: 120px auto; background: var(--card); padding: 30px; border-radius: 16px; border: 1px solid #ffc80044; text-align: center; }
+  .status-box { display: none; }
+  .status-icon { font-size: 4rem; margin-bottom: 15px; }
+  .status-title { font-size: 2rem; font-weight: 900; margin-bottom: 10px; }
+  .status-desc { color: #ccc; margin-bottom: 20px; line-height: 1.6; }
+  .form-group { text-align: right; margin-bottom: 15px; }
+  .form-group label { display: block; color: var(--y); margin-bottom: 5px; font-weight: bold; }
+  .form-group input, .form-group textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #0d0d0d; color: #fff; font: inherit; }
+  .btn { background: var(--y); color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; width: 100%; transition: 0.3s; }
+  .btn:hover { background: #ffdf5a; }
+  .btn-secondary { background: #333; color: #fff; margin-top: 10px; }
+</style>
+</head>
+<body>
+<img id="site-logo" class="site-logo" src="/img/logo.png" alt="" onerror="this.style.display='none'">
+<main class="container">
+  
+  <!-- شاشة الانتظار -->
+  <div id="state-pending" class="status-box">
+    <div class="status-icon" style="color:var(--y);"><i class="fa-solid fa-hourglass-half"></i></div>
+    <h2 class="status-title pending">جاري المراجعة</h2>
+    <p class="status-desc">طلب الأجازة بتاعك تحت المراجعة، استنى رد الإدارة.</p>
+  </div>
+
+  <!-- شاشة القبول -->
+  <div id="state-accepted" class="status-box">
+    <div class="status-icon" style="color:#4caf50;"><i class="fa-solid fa-check-circle"></i></div>
+    <h2 class="status-title success" style="color:#4caf50;">تم القبول</h2>
+    <p class="status-desc">تم قبول أجازتك، استمتع بوقتك!</p>
+    <button onclick="resetLeave()" class="btn btn-secondary">إعادة تعيين الأجازة (لتقديم طلب جديد)</button>
+  </div>
+
+  <!-- شاشة الرفض -->
+  <div id="state-rejected" class="status-box">
+    <div class="status-icon" style="color:#f44336;"><i class="fa-solid fa-times-circle"></i></div>
+    <h2 class="status-title error" style="color:#f44336;">تم الرفض</h2>
+    <p class="status-desc">تم رفض طلب الأجازة، تقدر تقدم طلب تاني.</p>
+    <button onclick="resetLeave()" class="btn btn-secondary">تقديم طلب جديد</button>
+  </div>
+
+  <!-- الفورم -->
+  <div id="state-form" class="status-box">
+    <h2 style="color:var(--y); margin-bottom:20px;">🏖️ طلب أجازة</h2>
+    <form id="leave-form">
+      <div class="form-group">
+        <label>سبب الأجازة</label>
+        <textarea id="reason" placeholder="اكتب سبب الأجازة..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>عدد الأيام</label>
+        <input type="number" id="days" placeholder="مثلاً: 3" required min="1">
+      </div>
+      <button type="submit" class="btn">إرسال الطلب</button>
+      <p id="msg" style="color:#f44336; margin-top:10px; font-weight:bold;"></p>
+    </form>
+  </div>
+
+</main>
+<script src="/nav.js"></script>
+<script>
+  async function checkLeave() {
+    const me = await (await fetch('/api/me')).json();
+    if (!me.loggedIn || !me.isMember) { window.location.href = '/'; return; }
+
+    const s = await (await fetch('/api/leaves/status')).json();
+    
+    // نخفي كل حاجة
+    document.querySelectorAll('.status-box').forEach(el => el.style.display = 'none');
+    
+    if (s.status === 'pending') document.getElementById('state-pending').style.display = 'block';
+    else if (s.status === 'accepted') document.getElementById('state-accepted').style.display = 'block';
+    else if (s.status === 'rejected') document.getElementById('state-rejected').style.display = 'block';
+    else document.getElementById('state-form').style.display = 'block';
+  }
+  checkLeave();
+
+  document.getElementById('leave-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const reason = document.getElementById('reason').value;
+    const days = document.getElementById('days').value;
+    const msg = document.getElementById('msg');
+    msg.textContent = 'جاري الإرسال...';
+
+    const r = await (await fetch('/api/leaves/request', { 
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, 
+      body: JSON.stringify({ reason, days }) 
+    })).json();
+
+    if (r.error) { msg.textContent = r.error; msg.style.color = '#f44336'; } 
+    else { window.location.reload(); }
+  };
+
+  window.resetLeave = async () => {
+    if (confirm('هل أنت متأكد؟ هتتمكن من تقديم طلب جديد.')) {
+      await fetch('/api/leaves/reset', { method: 'POST' });
+      window.location.reload();
+    }
+  };
+</script>
+</body>
+</html>

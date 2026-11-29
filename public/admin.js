@@ -70,6 +70,11 @@ async function loadMembers() {
           <span style="color:#888; font-size:0.8rem;">${esc(m.role)}</span>
         </div>
       </div>
+            <!-- التحذيرات -->
+      <div style="display:flex; gap:10px; margin-bottom:20px;">
+        <button class="flex-btn" onclick="warnMember('${esc(m.name)}')" style="background:#ffc107; color:#000;">⚠️ تحذير (${m.warnings || 0}/3)</button>
+        <button class="flex-btn" onclick="demoteMember('${esc(m.name)}')" style="background:#c62828;">❌ إلغاء الترسيم (Trial)</button>
+      </div>
       <button class="danger-btn" onclick="deleteMember(event, '${esc(m.name)}')">🗑 حذف</button>
     </div>
   `).join('');
@@ -379,5 +384,60 @@ window.deleteVideo = async (id) => {
   if(confirm('حذف الفيديو؟')) {
     await api('/api/admin/video/' + id, 'DELETE');
     loadVideos(); // تحديث
+  }
+};
+// تحميل الأجازات في الأدمن
+async function loadLeaves() {
+  const leaves = await api('/api/admin/leaves');
+  const container = $('#leaves-list');
+  
+  if (!leaves || leaves.length === 0) {
+    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش طلبات أجازات.</p>';
+    return;
+  }
+
+  container.innerHTML = leaves.map(l => `
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <div>
+        <b>${esc(l.name)}</b> - <span style="color:var(--y);">${l.days} أيام</span><br>
+        <span style="color:#aaa; font-size:0.9rem;">السبب: ${esc(l.reason)}</span>
+      </div>
+      <div>
+        ${l.status === 'pending' ? `
+          <button class="success-btn" onclick="acceptLeave('${l._id}')">✅ قبول</button>
+          <button class="danger-btn" onclick="rejectLeave('${l._id}')">❌ رفض</button>
+        ` : (l.status === 'accepted' ? '<span style="color:#4caf50; font-weight:bold;">✅ مقبول</span>' : '<span style="color:#f44336; font-weight:bold;">❌ مرفوض</span>')}
+      </div>
+    </div>
+  `).join('');
+}
+
+window.acceptLeave = async (id) => {
+  await api('/api/admin/leaves/' + id + '/accept', 'POST');
+  loadLeaves();
+};
+window.rejectLeave = async (id) => {
+  await api('/api/admin/leaves/' + id + '/reject', 'POST');
+  loadLeaves();
+};
+
+// تشغيل الأجازات لما ندوس على التاب
+document.querySelectorAll('.sidebar a[data-tab="leaves"]').forEach(link => {
+  link.addEventListener('click', () => setTimeout(loadLeaves, 100));
+});
+window.warnMember = async (name) => {
+  if (confirm('توجيه تحذير للعضو؟ (التحذير الثالث = فصل)')) {
+    const r = await api(`/api/admin/member/${encodeURIComponent(name)}/warn`, 'POST');
+    alert(r.msg);
+    loadMembers();
+    document.getElementById('member-dashboard').style.display = 'none';
+  }
+};
+
+window.demoteMember = async (name) => {
+  if (confirm('إلغاء ترسيم العضو (يرجع Trial)؟')) {
+    await api(`/api/admin/member/${encodeURIComponent(name)}/demote`, 'POST');
+    loadMembers();
+    document.getElementById('member-dashboard').style.display = 'none';
   }
 };

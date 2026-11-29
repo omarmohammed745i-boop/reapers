@@ -24,6 +24,11 @@
       <div style="background:#0d0d0d; padding:15px 25px; border-radius:12px; border:1px solid #333;"><b id="week" style="color:var(--y); font-size:1.8rem; display:block;">0</b><span style="color:#999; font-size:0.9rem;">ساعات الأسبوع</span></div>
       <div style="background:#0d0d0d; padding:15px 25px; border-radius:12px; border:1px solid #333;"><b id="total" style="color:var(--y); font-size:1.8rem; display:block;">0</b><span style="color:#999; font-size:0.9rem;">إجمالي الساعات</span></div>
     </div>
+      <!-- التحذيرات -->
+  <div class="box" id="warning-box" style="display: none; border-color: #f44336;">
+    <h3 style="color:#f44336;">⚠️ تحذيرات الإدارة</h3>
+    <p style="color:#fff;">أنت لديك <b id="warn-count" style="color:#f44336; font-size:1.5rem;">0</b> تحذير. <br><span style="color:#aaa; font-size:0.9rem;">التحذير الثالث = فصل تلقائي من العصابة.</span></p>
+  </div>
   </div>
   <div class="box">
     <h3>📡 إعدادات البث</h3>
@@ -54,6 +59,10 @@
     document.getElementById('total').textContent = me.user.total;
     document.getElementById('stream-url').value = me.user.streamUrl || '';
     document.getElementById('is-live').checked = me.user.isLive || false;
+        if (me.user.warnings && me.user.warnings > 0) {
+      document.getElementById('warning-box').style.display = 'block';
+      document.getElementById('warn-count').textContent = me.user.warnings;
+    }
   });
   document.getElementById('stream-form').onsubmit = async (e) => {
     e.preventDefault();

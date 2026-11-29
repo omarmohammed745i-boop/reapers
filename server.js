@@ -54,7 +54,15 @@ const Video = mongoose.model('Video', new mongoose.Schema({
   date: { type: Number, required: true },
   hours: { type: Number, default: 0 }
 }));
-
+// جدول الأجازات
+const Leave = mongoose.model('Leave', new mongoose.Schema({
+  discordId: String,
+  name: String,
+  reason: String,
+  days: Number,
+  status: { type: String, default: 'pending' }, // pending, accepted, rejected
+  date: { type: Number, default: Date.now }
+}));
 const Application = mongoose.model('Application', new mongoose.Schema({
   id: { type: String, required: true, unique: true },
   discordId: { type: String, required: true },
@@ -448,7 +456,96 @@ app.post('/api/admin/member/:name/ban', auth, async (req, res) => {
   if (!m) return res.status(404).json({ error: 'العضو مش موجود' });
   m.banned = !m.banned; await m.save(); res.json({ ok: true });
 });
+// ==========================================
+// 🏖️ نظام الأجازات
+// ==========================================
 
+// تقديم طلب أجازة
+app.post('/api/leaves/request', async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'سجل دخول الأول' });
+  
+  const existing = await Leave.findOne({ discordId: req.user.id });
+  if (existing) return res.status(400).json({ error: 'أنت مقدم أجازة بالفعل، استنى الرد.' });
+
+  const { reason, days } = req.body;
+  if (!reason || !days) return res.status(400).json({ error: 'اكتب السبب وعدد الأيام' });
+
+  const member = await getMember(req.user.username, req.user.id);
+  
+  await Leave.create({ 
+    discordId: req.user.id, 
+    name: member ? member.name : req.user.username, 
+    reason, 
+    days 
+  });
+  res.json({ ok: true });
+});
+
+// حالة الأجازة
+app.get('/api/leaves/status', async (req, res) => {
+  if (!req.user) return res.json({ status: 'none' });
+  const leave = await Leave.findOne({ discordId: req.user.id });
+  if (leave) return res.json({ status: leave.status });
+  res.json({ status: 'none' });
+});
+
+// مسح الأجازة (عشان يقدر يقدم تاني)
+app.post('/api/leaves/reset', async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'سجل دخول الأول' });
+  await Leave.deleteOne({ discordId: req.user.id });
+  res.json({ ok: true });
+});
+
+// ==========================================
+// 🛑 نظام التحذيرات (في الأدمن)
+// ==========================================
+
+// إضافة تحذير لعضو
+app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
+  const name = decodeURIComponent(req.params.name);
+  const member = await Member.findOne({ name });
+  if (!member) return res.status(404).json({ error: 'العضو مش موجود' });
+
+  const warns = (member.warnings || 0) + 1;
+  
+  if (warns >= 3) {
+    await Member.deleteOne({ name });
+    // بنمسح فيديوهاته وتقديمه وأجازته
+    await Video.deleteMany({ name });
+    await Application.deleteMany({ discordId: member.discordId });
+    await Leave.deleteMany({ discordId: member.discordId });
+    return res.json({ ok: true, action: 'banned', msg: 'تم فصل العضو (3 تحذيرات)' });
+  } else {
+    member.warnings = warns;
+    await member.save();
+    return res.json({ ok: true, action: 'warned', msg: `تم تحذير العضو (التحذير رقم ${warns})` });
+  }
+});
+
+// إلغاء ترسيم العضو (يرجعه Trial)
+app.post('/api/admin/member/:name/demote', auth, async (req, res) => {
+  const name = decodeURIComponent(req.params.name);
+  await Member.updateOne({ name }, { role: 'Trial' });
+  res.json({ ok: true });
+});
+
+// جلب كل الأجازات (للأدمن)
+app.get('/api/admin/leaves', auth, async (req, res) => {
+  const leaves = await Leave.find();
+  res.json(leaves);
+});
+
+// قبول أو رفض أجازة
+app.post('/api/admin/leaves/:id/:action', auth, async (req, res) => {
+  const { id, action } = req.params;
+  const leave = await Leave.findById(id);
+  if (!leave) return res.status(404).json({ error: 'الطلب مش موجود' });
+  
+  if (action === 'accept') leave.status = 'accepted';
+  if (action === 'reject') leave.status = 'rejected';
+  await leave.save();
+  res.json({ ok: true });
+});
 app.post('/api/admin/reset', auth, async (req, res) => {
   await Member.updateMany({}, { week: 0, day: 0 });
   res.json({ ok: true });

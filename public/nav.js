@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <a href="/about.html">عن العصابة</a>
         <a href="/members.html">الأعضاء</a>
         <a href="/tasks.html" id="nav-tasks-link" style="display: none;">التاسكات</a>
+        <a href="/leaves.html" id="nav-leaves-link" style="display: none;">الأجازات</a>
       </div>
       <div class="nav-auth">
         <div id="guest-btns">
@@ -64,3 +65,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error(err); 
   }
 });
+      if (me.isMember) {
+        if (me.user.role !== 'Trial') {
+          document.getElementById('nav-tasks-link').style.display = 'block';
+          document.getElementById('nav-leaves-link').style.display = 'block'; // ✅ زرار الأجازات
+        } else {
+          document.getElementById('nav-tasks-link').style.display = 'none';
+          document.getElementById('nav-leaves-link').style.display = 'none';
+        }
+        // ... زرار الأدمن
+      }
