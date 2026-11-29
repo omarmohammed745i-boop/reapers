@@ -446,22 +446,8 @@ app.post('/api/admin/member/:name/reward', auth, async (req, res) => {
   await m.save(); res.json({ ok: true });
 });
 
-app.post('/api/admin/member/:name/punish', auth, async (req, res) => {
-  const m = await Member.findOne({ name: decodeURIComponent(req.params.name) });
-  if (!m) return res.status(404).json({ error: 'العضو مش موجود' });
-  const h = Math.abs(+req.body.hours || 5);
-  m.week = Math.max(0, m.week - h); m.total = Math.max(0, m.total - h); m.day = Math.max(0, m.day - h);
-  m.log.push({ date: Date.now(), hours: -h, reason: 'عقاب' }); 
-  await m.save(); res.json({ ok: true });
-});
-
-// ✅ مسار التحذير
+// ✅ مسار التحذير (مع السبب والفصل التلقائي)
 app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
-  const name = decodeURIComponent(req.params.name);
-  const member = await Member.findOne({ name });
-  if (!member) return res.status(404).json({ error: 'العضو مش موجود' });
-
-  app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
   const name = decodeURIComponent(req.params.name);
   const { reason } = req.body;
   
@@ -472,22 +458,27 @@ app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
 
   const warns = (member.warnings || 0) + 1;
   
+  // لو وصل 3 تحذيرات، بنفصله
   if (warns >= 3) {
-    // الفصل النهائي
     member.banned = true;
     member.role = 'Banned'; 
     member.warnings = 3;
-    member.warningReasons.push(reason); // ✅ حفظ السبب
+    // بنضيف السبب للمصفوفة (لو المصفوفة مش موجودة بنعملها)
+    if (!member.warningReasons) member.warningReasons = [];
+    member.warningReasons.push(reason);
+    
     await member.save();
     return res.json({ ok: true, action: 'banned', msg: 'تم فصل العضو نهائياً (3 تحذيرات)' });
   } else {
+    // لو أقل من 3، بنزود التحذير
     member.warnings = warns;
-    member.warningReasons.push(reason); // ✅ حفظ السبب
+    if (!member.warningReasons) member.warningReasons = [];
+    member.warningReasons.push(reason);
+    
     await member.save();
     return res.json({ ok: true, action: 'warned', msg: `تم تحذير العضو (التحذير رقم ${warns})` });
   }
 });
-
 // ✅ مسار إزالة التحذيرات
 app.post('/api/admin/member/:name/clear-warns', auth, async (req, res) => {
   const name = decodeURIComponent(req.params.name);
