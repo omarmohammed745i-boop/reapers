@@ -196,39 +196,58 @@ window.rejectApp = async (id) => {
   loadApplications();
 };
 
-// 3. الفيديوهات
+// 3. الفيديوهات (بالقوائم المنسدلة)
 async function loadVideos() {
   const d = await api('/api/admin/data');
   const container = $('#videos-list');
+  
   if (!d.videos || d.videos.length === 0) {
-    container.innerHTML = '<p style="text-align:center; color:#888;">مفيش فيديوهات.</p>';
+    container.innerHTML = '<p style="text-align:center; color:#888; padding:20px;">مفيش فيديوهات مرفوعة.</p>';
     return;
   }
 
-  container.innerHTML = d.videos.map(v => `
-    <div class="card" style="margin-bottom:10px;">
-      <video controls preload="metadata" src="/api/admin/video/${v.id}/file?t=${token}" style="width:100%; max-width:400px; border-radius:8px;"></video>
-      <div style="display:flex; gap:10px; margin-top:10px; align-items:center;">
-        <input type="number" id="h-${v.id}" value="${v.hours}" style="width:80px; padding:8px; border-radius:6px; border:1px solid #333; background:#000; color:#fff;"> س
-        <button class="flex-btn" onclick="approveVideo('${v.id}')">اعتماد</button>
-        <button class="danger-btn" onclick="deleteVideo('${v.id}')">🗑 حذف</button>
+  // 1. بنجمع الفيديوهات حسب اسم العضو
+  const groupedByMember = {};
+  d.videos.forEach(v => {
+    if (!groupedByMember[v.name]) groupedByMember[v.name] = [];
+    groupedByMember[v.name].push(v);
+  });
+
+  // 2. بنبني القوائم
+  container.innerHTML = Object.keys(groupedByMember).map(memberName => `
+    <details class="card" style="margin-bottom:15px; cursor:pointer; padding:15px;">
+      <summary style="font-size:1.2rem; font-weight:bold; color:var(--y);">
+        👤 ${esc(memberName)} (${groupedByMember[memberName].length} فيديو)
+      </summary>
+      
+      <div style="margin-top:15px; display:flex; flex-direction:column; gap:10px;">
+        ${groupedByMember[memberName].map(v => {
+          const dateStr = new Date(v.date).toLocaleString('ar-EG', { 
+            year: 'numeric', month: 'long', day: 'numeric', 
+            hour: '2-digit', minute: '2-digit' 
+          });
+          
+          return `
+            <details style="background:#0d0d0d; padding:15px; border-radius:8px; border:1px solid #333; cursor:pointer;">
+              <summary style="font-weight:bold; color:#ccc;">📅 ${dateStr}</summary>
+              
+              <div style="margin-top:15px; padding-top:15px; border-top:1px solid #222;">
+                <video controls preload="metadata" src="/api/admin/video/${v.id}/file?t=${token}" style="width:100%; max-width:500px; border-radius:8px; background:#000;"></video>
+                
+                <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <p style="margin:0;"><b>الساعات:</b></p>
+                  <input type="number" step="0.25" min="0" id="h-${v.id}" value="${v.hours}" style="width:80px; padding:8px; border-radius:6px; border:1px solid #333; background:#000; color:#fff;"> س
+                  <button class="flex-btn" onclick="approveVideo('${v.id}')">اعتماد</button>
+                  <button class="danger-btn" onclick="deleteVideo('${v.id}')">🗑 حذف</button>
+                </div>
+              </div>
+            </details>
+          `;
+        }).join('')}
       </div>
-    </div>
+    </details>
   `).join('');
 }
-
-window.approveVideo = async (id) => {
-  const hours = document.getElementById('h-' + id).value;
-  await api('/api/admin/video/' + id + '/hours', 'POST', { hours });
-  loadVideos();
-};
-window.deleteVideo = async (id) => {
-  if (confirm('حذف الفيديو؟')) {
-    await api('/api/admin/video/' + id, 'DELETE');
-    loadVideos();
-  }
-};
-
 // 4. التاسكات
 async function loadAdminTasks() {
   const data = await api('/api/tasks/current');
