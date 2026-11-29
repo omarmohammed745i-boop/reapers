@@ -90,7 +90,7 @@ window.showDashboard = async (name) => {
           <div style="color:#888; font-size:0.9rem;">إجمالي الساعات</div>
         </div>
         <div style="background:#0a0a0a; padding:15px; border-radius:8px; text-align:center; border:1px solid #333;">
-          <div style="font-size:1.8rem; color:#f44336;">${m.warnings || 0}</div>
+                  <div class="warnings-count" style="font-size:1.8rem; color:#f44336;">${m.warnings || 0}</div>
           <div style="color:#888; font-size:0.9rem;">تحذيرات</div>
         </div>
       </div>
@@ -128,10 +128,24 @@ window.changeRole = async (name) => {
 };
 
 window.warnMember = async (name) => {
-  if (confirm('توجيه تحذير للعضو؟ (التحذير الثالث = فصل)')) {
+  if (confirm(`توجيه تحذير للعضو ${name}؟ (التحذير الثالث = فصل)`)) {
     const r = await api(`/api/admin/member/${encodeURIComponent(name)}/warn`, 'POST');
-    alert(r.msg);
-    showDashboard(name); // تحديث الداشبورد عشان الرقم يتغير
+    
+    if (r.error) {
+      alert(r.error);
+    } else {
+      alert(r.msg); 
+      // بنحدث الرقم في الشاشة على طول من غير ما نستنى
+      const warnsElement = document.querySelector(`#member-dashboard .warnings-count`);
+      if (warnsElement && r.action === 'warned') {
+        // لو الكارت مفتوح، بنزود الرقم
+        let currentWarns = parseInt(warnsElement.textContent) || 0;
+        warnsElement.textContent = currentWarns + 1;
+      } else {
+        // لو مش مفتوح أو حصل فصل، بنعيد فتح الداشبورد
+        showDashboard(name);
+      }
+    }
   }
 };
 

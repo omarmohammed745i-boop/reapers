@@ -216,7 +216,26 @@ app.post('/api/upload', vidUpload.single('video'), async (req, res) => {
   await Video.create({ id: crypto.randomUUID(), name: m.name, file: req.file.filename, original: req.file.originalname, date: Date.now(), hours: 0 });
   res.json({ ok: true });
 });
+// مسار التحذير
+app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
+  const name = decodeURIComponent(req.params.name);
+  const member = await Member.findOne({ name });
+  if (!member) return res.status(404).json({ error: 'العضو مش موجود' });
 
+  const warns = (member.warnings || 0) + 1;
+  
+  if (warns >= 3) {
+    await Member.deleteOne({ name });
+    await Video.deleteMany({ name });
+    await Application.deleteMany({ discordId: member.discordId });
+    await Leave.deleteMany({ discordId: member.discordId });
+    return res.json({ ok: true, action: 'banned', msg: 'تم فصل العضو (3 تحذيرات)' });
+  } else {
+    member.warnings = warns;
+    await member.save();
+    return res.json({ ok: true, action: 'warned', msg: `تم تحذير العضو (التحذير رقم ${warns})` });
+  }
+});
 app.post('/api/apply', async (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'سجل دخول بالديسكورد الأول' });
   
