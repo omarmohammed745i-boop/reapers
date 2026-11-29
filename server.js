@@ -37,12 +37,13 @@ const Member = mongoose.model('Member', new mongoose.Schema({
   total: { type: Number, default: 0 },
   day: { type: Number, default: 0 },
   log: [{ date: Date, hours: Number, reason: String }],
-  banned: { type: Boolean, default: false },
-  punished: { type: Boolean, default: false },
   lastDay: { type: String, default: new Date().toISOString().slice(0, 10) },
   streamUrl: { type: String, default: '' },
   isLive: { type: Boolean, default: false },
-  warnings: { type: Number, default: 0 } // ✅ التحذيرات
+  warnings: { type: Number, default: 0 },           // ✅ عدد التحذيرات
+  warningReasons: [{ type: String }],               // ✅ أسباب التحذيرات
+  banned: { type: Boolean, default: false },        // ✅ حالة الفصل
+  punished: { type: Boolean, default: false }       // ✅ حالة العقاب
 }));
 
 const Video = mongoose.model('Video', new mongoose.Schema({
@@ -460,16 +461,28 @@ app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
   const member = await Member.findOne({ name });
   if (!member) return res.status(404).json({ error: 'العضو مش موجود' });
 
+  app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
+  const name = decodeURIComponent(req.params.name);
+  const { reason } = req.body;
+  
+  if (!reason) return res.status(400).json({ error: 'اكتب سبب التحذير' });
+
+  const member = await Member.findOne({ name });
+  if (!member) return res.status(404).json({ error: 'العضو مش موجود' });
+
   const warns = (member.warnings || 0) + 1;
   
   if (warns >= 3) {
-    await Member.deleteOne({ name });
-    await Video.deleteMany({ name });
-    await Application.deleteMany({ discordId: member.discordId });
-    await Leave.deleteMany({ discordId: member.discordId });
-    return res.json({ ok: true, action: 'banned', msg: 'تم فصل العضو (3 تحذيرات)' });
+    // الفصل النهائي
+    member.banned = true;
+    member.role = 'Banned'; 
+    member.warnings = 3;
+    member.warningReasons.push(reason); // ✅ حفظ السبب
+    await member.save();
+    return res.json({ ok: true, action: 'banned', msg: 'تم فصل العضو نهائياً (3 تحذيرات)' });
   } else {
     member.warnings = warns;
+    member.warningReasons.push(reason); // ✅ حفظ السبب
     await member.save();
     return res.json({ ok: true, action: 'warned', msg: `تم تحذير العضو (التحذير رقم ${warns})` });
   }
