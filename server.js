@@ -170,6 +170,7 @@ app.get('/api/me', async (req, res) => {
   res.json({ 
     loggedIn: true, isMember: true, 
         user: { ...req.user, avatarUrl, role: dbMember.role, memberId: dbMember.name, week: dbMember.week, total: dbMember.total, streamUrl: dbMember.streamUrl, isLive: dbMember.isLive, warnings: dbMember.warnings || 0 }
+  });
 });
 
 app.get('/auth/logout', (req, res) => { req.logout(() => res.redirect('/')); });
@@ -576,4 +577,13 @@ app.post('/api/admin/asset/:kind', (req, res, next) => ['door', 'logo'].includes
 
 app.listen(PORT, () => {
   console.log(`\n✅ السيرفر شغال على: http://localhost:${PORT}\n🔑 اليوزر: ${ADMIN_USER} | الباسورد: ${ADMIN_PASS}\n`);
+})
+// ==========================================
+// تشغيل السيرفر
+// ==========================================
+app.listen(PORT, () => {
+  console.log(`\n========================================`);
+  console.log(`✅ السيرفر شغال على: http://localhost:${PORT}`);
+  console.log(`🔑 اليوزر: ${ADMIN_USER} | الباسورد: ${ADMIN_PASS}`);
+  console.log(`========================================\n`);
 });
