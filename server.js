@@ -116,6 +116,10 @@ const getMember = async (name, discordId = null) => {
   return await Member.findOne({ name: name });
 };
 
+// ✅ تعريف الـ auth هنا عشان يشتغل قبل أي مسار بيستخدمه
+const tokens = new Set();
+const auth = (req, res, next) => tokens.has(req.headers['x-token'] || req.query.t) ? next() : res.status(401).json({ error: 'مش أدمن' });
+
 // ==========================================
 // إعدادات الديسكورد
 // ==========================================
@@ -309,8 +313,6 @@ app.post('/api/leaves/reset', async (req, res) => {
 // ==========================================
 // API الأدمن
 // ==========================================
-const tokens = new Set();
-const auth = (req, res, next) => tokens.has(req.headers['x-token'] || req.query.t) ? next() : res.status(401).json({ error: 'مش أدمن' });
 
 app.post('/api/admin/login', (req, res) => {
   if (req.body.username !== ADMIN_USER || req.body.password !== ADMIN_PASS) return res.status(401).json({ error: 'غلط' });
