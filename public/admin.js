@@ -70,10 +70,11 @@ async function loadMembers() {
           <span style="color:#888; font-size:0.8rem;">${esc(m.role)}</span>
         </div>
       </div>
-            <!-- التحذيرات -->
-      <div style="display:flex; gap:10px; margin-bottom:20px;">
+                  <!-- التحذيرات -->
+      <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
         <button class="flex-btn" onclick="warnMember('${esc(m.name)}')" style="background:#ffc107; color:#000;">⚠️ تحذير (${m.warnings || 0}/3)</button>
-        <button class="flex-btn" onclick="demoteMember('${esc(m.name)}')" style="background:#c62828;">❌ إلغاء الترسيم (Trial)</button>
+        <button class="flex-btn" onclick="clearWarns('${esc(m.name)}')" style="background:#4caf50; color:#fff;">✅ إزالة التحذيرات</button>
+        <button class="flex-btn" onclick="demoteMember('${esc(m.name)}')" style="background:#c62828;">❌ إلغاء الترسيم</button>
       </div>
       <button class="danger-btn" onclick="deleteMember(event, '${esc(m.name)}')">🗑 حذف</button>
     </div>
@@ -435,9 +436,18 @@ window.warnMember = async (name) => {
 };
 
 window.demoteMember = async (name) => {
-  if (confirm('إلغاء ترسيم العضو (يرجع Trial)؟')) {
+  if (confirm('إلغاء ترسيم العضو؟ (هيتم مسحه من العصابة ويبقى زائر)')) {
     await api(`/api/admin/member/${encodeURIComponent(name)}/demote`, 'POST');
+    alert('تم إلغاء ترسيم العضو، بقى زائر خلاص ✔');
     loadMembers();
     document.getElementById('member-dashboard').style.display = 'none';
+  }
+};
+// دالة مسح التحذيرات
+window.clearWarns = async (name) => {
+  if (confirm('هل أنت متأكد من إزالة كل التحذيرات عن هذا العضو؟')) {
+    await api(`/api/admin/member/${encodeURIComponent(name)}/clear-warns`, 'POST');
+    alert('تم إزالة التحذيرات بنجاح ✔');
+    showDashboard(name); // تحديث الكارت
   }
 };

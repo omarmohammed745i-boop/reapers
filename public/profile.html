@@ -2,78 +2,330 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Reapers | البروفايل</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="icon" href="/img/logo.png" type="image/png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البروفايل الشخصي – REAPERS</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  .box { background: var(--card); border: 1px solid #333; border-radius: 16px; padding: 30px; margin-bottom: 20px; }
-  .box h3 { color: var(--y); margin-bottom: 20px; border-bottom: 1px solid #222; padding-bottom: 10px; }
-  .btn { background: var(--y); color: #000; border: none; padding: 12px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1rem; }
+  .profile-container {
+    max-width: 1000px;
+    margin: 120px auto 50px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+  }
+
+  /* كارت الهيدر (الصورة والاسم والرتبة) */
+  .profile-header {
+    background: var(--card);
+    border: 1px solid #333;
+    border-radius: 16px;
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .profile-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at top right, rgba(255, 200, 0, 0.1), transparent 70%);
+    pointer-events: none;
+  }
+
+  .profile-header img {
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 3px solid var(--y);
+    box-shadow: 0 0 20px rgba(255, 200, 0, 0.3);
+  }
+
+  .profile-header .info h2 {
+    color: var(--y);
+    font-size: 2.2rem;
+    margin-bottom: 5px;
+  }
+
+  .profile-header .info .role-badge {
+    background: #222;
+    color: var(--y);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    display: inline-block;
+    border: 1px solid #ffc80044;
+  }
+
+  /* الإحصائيات */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+  }
+
+  .stat-card b {
+    display: block;
+    font-size: 2.5rem;
+    color: var(--y);
+    margin-bottom: 5px;
+  }
+
+  .stat-card span {
+    color: #aaa;
+    font-size: 0.9rem;
+  }
+
+  /* السيكشنات (الإعدادات ورفع الفيديو) */
+  .section-box {
+    background: var(--card);
+    border: 1px solid #333;
+    border-radius: 16px;
+    padding: 30px;
+  }
+
+  .section-box h3 {
+    color: var(--y);
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #222;
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+    text-align: right;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #ccc;
+    font-weight: bold;
+  }
+
+  .form-group input[type="text"], .form-group input[type="url"], .form-group input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #0d0d0d;
+    color: #fff;
+    font: inherit;
+  }
+
+  .form-group input[type="checkbox"] {
+    width: auto;
+    margin-left: 10px;
+    transform: scale(1.3);
+    vertical-align: middle;
+    accent-color: var(--y);
+  }
+
+  .save-btn, .upload-btn {
+    background: var(--y);
+    color: #000;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+    width: 100%;
+  }
+
+  .save-btn:hover, .upload-btn:hover {
+    background: #ffdf5a;
+    transform: scale(1.02);
+  }
+
+  .logout-btn {
+    background: #c62828;
+    color: #fff;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .logout-btn:hover { background: #d32f2f; }
+
+  .msg {
+    margin-top: 10px;
+    text-align: center;
+    font-weight: bold;
+  }
 </style>
 </head>
 <body>
-<img id="site-logo" class="site-logo" src="/img/logo.png" alt="" onerror="this.style.display='none'">
-<main style="padding: 120px 20px 50px; max-width: 800px; margin: 0 auto;">
-  <div class="box" style="text-align:center;">
-    <img id="avatar" src="/img/logo.png" style="width:120px; height:120px; border-radius:12px; border:3px solid var(--y); object-fit:cover; margin-bottom:15px;">
-    <h2 id="name" style="color:var(--y);">...</h2>
-    <span id="role" style="background:#222; padding:5px 15px; border-radius:20px; color:var(--y); font-weight:bold;">...</span>
-    <div style="display:flex; justify-content:center; gap:20px; margin-top:20px;">
-      <div style="background:#0d0d0d; padding:15px 25px; border-radius:12px; border:1px solid #333;"><b id="week" style="color:var(--y); font-size:1.8rem; display:block;">0</b><span style="color:#999; font-size:0.9rem;">ساعات الأسبوع</span></div>
-      <div style="background:#0d0d0d; padding:15px 25px; border-radius:12px; border:1px solid #333;"><b id="total" style="color:var(--y); font-size:1.8rem; display:block;">0</b><span style="color:#999; font-size:0.9rem;">إجمالي الساعات</span></div>
+
+<img id="site-logo" class="site-logo" src="/img/logo.png" alt="Logo" onerror="this.style.display='none'">
+
+<main class="profile-container">
+  
+  <!-- كارت البروفايل -->
+  <div class="profile-header">
+    <img id="prof-avatar" src="/img/logo.png" alt="Avatar">
+    <div class="info">
+      <h2 id="prof-name">جاري التحميل...</h2>
+      <div class="role-badge" id="prof-role">...</div>
     </div>
-      <!-- التحذيرات -->
-  <div class="box" id="warning-box" style="display: none; border-color: #f44336;">
-    <h3 style="color:#f44336;">⚠️ تحذيرات الإدارة</h3>
-    <p style="color:#fff;">أنت لديك <b id="warn-count" style="color:#f44336; font-size:1.5rem;">0</b> تحذير. <br><span style="color:#aaa; font-size:0.9rem;">التحذير الثالث = فصل تلقائي من العصابة.</span></p>
   </div>
+
+  <!-- الإحصائيات -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <b id="prof-week">0</b>
+      <span>ساعات الأسبوع (تتصفر كل أسبوع)</span>
+    </div>
+    <div class="stat-card">
+      <b id="prof-total">0</b>
+      <span>إجمالي الساعات (لا تتصفر)</span>
+    </div>
   </div>
-  <div class="box">
-    <h3>📡 إعدادات البث</h3>
+
+  <!-- التحذيرات (بتظهر لو فيه تحذير) -->
+  <div class="section-box" id="warning-box" style="display: none; border-color: #f44336; background: rgba(244, 67, 54, 0.05);">
+    <h3 style="color:#f44336; border-bottom-color: #f44336;"><i class="fa-solid fa-triangle-exclamation"></i> تحذيرات الإدارة</h3>
+    <p style="color:#fff; font-size: 1.1rem;">أنت لديك <b id="warn-count" style="color:#f44336; font-size:1.5rem;">0</b> تحذير. <br><span style="color:#aaa; font-size:0.9rem;">التحذير الثالث = فصل تلقائي من العصابة.</span></p>
+  </div>
+
+  <!-- إعدادات البث -->
+  <div class="section-box">
+    <h3>📡 إعدادات البث المباشر</h3>
     <form id="stream-form">
-      <input type="url" id="stream-url" placeholder="https://kick.com/username" style="width:100%; padding:12px; margin-bottom:10px; border-radius:8px; border:1px solid #333; background:#0d0d0d; color:#fff;">
-      <label style="display:block; margin-bottom:10px; color:#ccc;"><input type="checkbox" id="is-live"> أنا فاتح لايف الآن</label>
-      <button type="submit" class="btn">حفظ الإعدادات</button>
+      <div class="form-group">
+        <label>رابط قناة البث (Kick, Twitch, YouTube, TikTok)</label>
+        <input type="url" id="stream-url" placeholder="https://kick.com/username">
+      </div>
+      <div class="form-group">
+        <label style="display: flex; align-items: center; justify-content: flex-start; cursor: pointer;">
+          <input type="checkbox" id="is-live"> 
+          <span>أنا فاتح لايف الآن (سيظهر في صفحة الأعضاء)</span>
+        </label>
+      </div>
+      <button type="submit" class="save-btn">حفظ إعدادات البث</button>
+      <p id="stream-msg" class="msg" style="color: var(--y);"></p>
     </form>
   </div>
-  <div class="box">
-    <h3>🎬 رفع فيديو</h3>
-    <form id="upload-form">
-      <input type="file" name="video" accept="video/*" required style="width:100%; padding:12px; margin-bottom:10px; background:#0d0d0d; border:1px solid #333; border-radius:8px; color:#fff;">
-      <button type="submit" class="btn">رفع</button>
+
+  <!-- رفع فيديو -->
+  <div class="section-box">
+    <h3>🎬 رفع فيديو جديد</h3>
+    <form id="upload-form" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>اختر فيديو التصوير</label>
+        <input type="file" name="video" accept="video/*" required>
+      </div>
+      <button type="submit" class="upload-btn" id="upload-btn">رفع الفيديو</button>
+      <p id="upload-msg" class="msg" style="color: var(--y);"></p>
     </form>
   </div>
-  <button onclick="window.location.href='/auth/logout'" class="btn" style="background:#c62828; color:#fff;">🚪 تسجيل الخروج</button>
+
+  <!-- زرار تسجيل الخروج -->
+  <button onclick="window.location.href='/auth/logout'" class="logout-btn">🚪 تسجيل الخروج</button>
+
 </main>
+
 <script src="/nav.js"></script>
-<script src="/footer.js"></script>
 <script>
-  fetch('/api/me').then(r=>r.json()).then(me => {
-    if(!me.loggedIn) return window.location.href='/';
-    document.getElementById('avatar').src = me.user.avatarUrl;
-    document.getElementById('name').textContent = me.user.memberId;
-    document.getElementById('role').textContent = me.user.role;
-    document.getElementById('week').textContent = me.user.week;
-    document.getElementById('total').textContent = me.user.total;
-    document.getElementById('stream-url').value = me.user.streamUrl || '';
-    document.getElementById('is-live').checked = me.user.isLive || false;
-        if (me.user.warnings && me.user.warnings > 0) {
-      document.getElementById('warning-box').style.display = 'block';
-      document.getElementById('warn-count').textContent = me.user.warnings;
+  async function loadProfile() {
+    try {
+      // 1. جلب بيانات العضو
+      const me = await (await fetch('/api/me')).json();
+      if (!me.loggedIn) {
+        window.location.href = '/';
+        return;
+      }
+
+      // 2. عرض البيانات الأساسية
+      document.getElementById('prof-avatar').src = me.user.avatarUrl || '/img/logo.png';
+      document.getElementById('prof-name').textContent = me.user.memberId || me.user.username;
+      document.getElementById('prof-role').textContent = me.user.role || 'عضو';
+      document.getElementById('prof-week').textContent = me.user.week || 0;
+      document.getElementById('prof-total').textContent = me.user.total || 0;
+      document.getElementById('stream-url').value = me.user.streamUrl || '';
+      document.getElementById('is-live').checked = me.user.isLive || false;
+
+      // 3. عرض التحذيرات لو موجودة
+      if (me.user.warnings && me.user.warnings > 0) {
+        document.getElementById('warning-box').style.display = 'block';
+        document.getElementById('warn-count').textContent = me.user.warnings;
+      }
+      
+    } catch (err) {
+      console.error(err);
     }
-  });
+  }
+  loadProfile();
+
+  // 4. حفظ إعدادات البث
   document.getElementById('stream-form').onsubmit = async (e) => {
     e.preventDefault();
-    await fetch('/api/member/stream', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ streamUrl: document.getElementById('stream-url').value, isLive: document.getElementById('is-live').checked }) });
-    alert('تم الحفظ');
+    const btn = e.target.querySelector('button');
+    btn.textContent = 'جاري الحفظ...';
+    
+    const url = document.getElementById('stream-url').value.trim();
+    const isLive = document.getElementById('is-live').checked;
+    
+    const r = await (await fetch('/api/member/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ streamUrl: url, isLive })
+    })).json();
+
+    btn.textContent = 'حفظ إعدادات البث';
+    document.getElementById('stream-msg').textContent = r.error || 'تم الحفظ بنجاح ✔';
+    document.getElementById('stream-msg').style.color = r.error ? '#f44336' : '#4caf50';
   };
+
+  // 5. رفع الفيديو
   document.getElementById('upload-form').onsubmit = async (e) => {
     e.preventDefault();
-    const btn = e.target.querySelector('button'); btn.textContent = 'جاري الرفع...';
-    const r = await (await fetch('/api/upload', { method:'POST', body: new FormData(e.target) })).json();
-    btn.textContent = 'رفع'; alert(r.error || 'تم الرفع ✔');
+    const btn = document.getElementById('upload-btn');
+    const msg = document.getElementById('upload-msg');
+    
+    btn.textContent = 'جاري الرفع...';
+    btn.disabled = true;
+    msg.textContent = '';
+
+    const formData = new FormData(e.target);
+    const r = await (await fetch('/api/upload', { method: 'POST', body: formData })).json();
+
+    btn.textContent = 'رفع الفيديو';
+    btn.disabled = false;
+
+    if (r.error) {
+      msg.textContent = r.error;
+      msg.style.color = '#f44336';
+    } else {
+      msg.textContent = 'تم رفع الفيديو بنجاح ✔ في انتظار مراجعة الأدمن.';
+      msg.style.color = '#4caf50';
+      e.target.reset();
+    }
   };
 </script>
 </body>

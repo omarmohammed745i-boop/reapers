@@ -169,8 +169,7 @@ app.get('/api/me', async (req, res) => {
   if (!dbMember) return res.json({ loggedIn: true, isMember: false, user: { ...req.user, avatarUrl } });
   res.json({ 
     loggedIn: true, isMember: true, 
-    user: { ...req.user, avatarUrl, role: dbMember.role, memberId: dbMember.name, week: dbMember.week, total: dbMember.total, streamUrl: dbMember.streamUrl, isLive: dbMember.isLive } 
-  });
+        user: { ...req.user, avatarUrl, role: dbMember.role, memberId: dbMember.name, week: dbMember.week, total: dbMember.total, streamUrl: dbMember.streamUrl, isLive: dbMember.isLive, warnings: dbMember.warnings || 0 }
 });
 
 app.get('/auth/logout', (req, res) => { req.logout(() => res.redirect('/')); });
@@ -522,10 +521,25 @@ app.post('/api/admin/member/:name/warn', auth, async (req, res) => {
   }
 });
 
-// إلغاء ترسيم العضو (يرجعه Trial)
+// إلغاء الترسيم (تحويله لزائر ومسحه من الأعضاء)
 app.post('/api/admin/member/:name/demote', auth, async (req, res) => {
   const name = decodeURIComponent(req.params.name);
-  await Member.updateOne({ name }, { role: 'Trial' });
+  const member = await Member.findOne({ name });
+  if (!member) return res.status(404).json({ error: 'العضو مش موجود' });
+// مسح تحذيرات العضو
+app.post('/api/admin/member/:name/clear-warns', auth, async (req, res) => {
+  const name = decodeURIComponent(req.params.name);
+  await Member.updateOne({ name }, { warnings: 0 });
+  res.json({ ok: true });
+});
+  // 1. بنمسحه من قائمة الأعضاء
+  await Member.deleteOne({ name });
+  
+  // 2. بنمسح كل حاجة ليها علاقة بيه (فيديوهات، أجازات، تقديمات)
+  await Video.deleteMany({ name });
+  await Application.deleteMany({ discordId: member.discordId });
+  await Leave.deleteMany({ discordId: member.discordId });
+
   res.json({ ok: true });
 });
 

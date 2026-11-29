@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const isHomePage = window.location.pathname === '/' || window.location.pathname.includes('index.html');
   const navClass = isHomePage ? '' : 'show';
 
+  // بنبني الناف بار الأساسي مع زرار الأجازات
   let navHTML = `
     <nav id="main-nav" class="${navClass}">
       <div class="logo-text">REAPERS</div>
@@ -10,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <a href="/about.html">عن العصابة</a>
         <a href="/members.html">الأعضاء</a>
         <a href="/tasks.html" id="nav-tasks-link" style="display: none;">التاسكات</a>
-        <a href="/leaves.html" id="nav-leaves-link" style="display: none;">الأجازات</a>
+        <a href="/leaves.html" id="nav-leaves-link" style="display: none;">الأجازات</a> <!-- ✅ زرار الأجازات -->
       </div>
       <div class="nav-auth">
         <div id="guest-btns">
@@ -37,13 +38,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById('nav-avatar').src = me.user.avatarUrl || '/img/logo.png';
       
       if (me.isMember) {
-        // عضو في العصابة
+        // لو عضو في العصابة
         if (me.user.role !== 'Trial') {
-          // لو مش Trial، يظهرله زرار التاسكات
+          // لو مش Trial، يظهرله التاسكات والأجازات
           document.getElementById('nav-tasks-link').style.display = 'block';
+          document.getElementById('nav-leaves-link').style.display = 'block';
         } else {
-          // لو Trial، يختفي عنه
+          // لو Trial، يختفوا
           document.getElementById('nav-tasks-link').style.display = 'none';
+          document.getElementById('nav-leaves-link').style.display = 'none';
         }
 
         // زرار الأدمن للرتب العالية
@@ -51,8 +54,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           document.getElementById('admin-panel-btn').style.display = 'block';
         }
       } else {
-        // مسجل بس مش عضو (زي اللي مقدم ولسه مقبلش)
+        // مسجل بس مش عضو
         document.getElementById('nav-tasks-link').style.display = 'none';
+        document.getElementById('nav-leaves-link').style.display = 'none';
       }
       
     } else {
@@ -60,18 +64,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById('guest-btns').style.display = 'flex';
       document.getElementById('user-profile').style.display = 'none';
       document.getElementById('nav-tasks-link').style.display = 'none';
+      document.getElementById('nav-leaves-link').style.display = 'none';
     }
-  } catch (err) { 
-    console.error(err); 
-  }
+  } catch (err) { console.error(err); }
 });
-      if (me.isMember) {
-        if (me.user.role !== 'Trial') {
-          document.getElementById('nav-tasks-link').style.display = 'block';
-          document.getElementById('nav-leaves-link').style.display = 'block'; // ✅ زرار الأجازات
-        } else {
-          document.getElementById('nav-tasks-link').style.display = 'none';
-          document.getElementById('nav-leaves-link').style.display = 'none';
-        }
-        // ... زرار الأدمن
-      }
